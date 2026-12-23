@@ -1,123 +1,2625 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10141c"><meta name="description" content="ARROWNAUT Archery Lab — Arrow spine, arrow builder, FOC and performance calculator"><title>ARROWNAUT Archery Lab 3.1</title><link id="favicon" rel="icon" type="image/svg+xml"><style>
-:root{color-scheme:dark;--bg:#0b0f16;--panel:#151b25;--pane:#1e2632;--input:#0f1621;--edge:#303a49;--fg:#f5f7fa;--muted:#a7b2c1;--accent:#ff9145;--soft:#8fb8e3;--okay:#74d3aa}
-html[data-theme=light]{color-scheme:light;--bg:#f3f5f8;--panel:#fff;--pane:#f4f6f9;--input:#fff;--edge:#dce2e9;--fg:#192331;--muted:#657588;--accent:#b94d0d;--soft:#3972ac;--okay:#16805a}
-*{box-sizing:border-box}body{font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:var(--bg);color:var(--fg)}.container{max-width:1210px;margin:auto;padding:20px}header{display:flex;gap:20px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding:8px 0 18px}.identity{display:flex;align-items:center;gap:12px}.logo{width:64px;height:64px;object-fit:contain}.brand{letter-spacing:3px;font-size:20px;font-weight:900;color:var(--fg)}.brand strong{color:var(--accent)}.caps{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent)}.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.button,button,select,input{font:inherit}button,select,input{border:1px solid var(--edge);border-radius:9px;padding:10px 12px;color:var(--fg);background:var(--input)}button{cursor:pointer}button:hover{border-color:var(--accent)}.active,.primary{background:var(--accent)!important;color:#17120c!important;border-color:var(--accent)!important;font-weight:750}h1{font-size:clamp(28px,4vw,43px);letter-spacing:-1px;margin:22px 0 4px}h2{font-size:21px;margin:0 0 14px}h3{font-size:12px;color:var(--accent);letter-spacing:1.5px;margin:24px 0 12px}p{color:var(--muted)}small,.hint{color:var(--muted)}.version{padding:4px 8px;border:1px solid var(--edge);border-radius:20px;font-size:11px}.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:17px;padding:22px;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{min-width:0}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}.field input,.field select{width:100%;min-width:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.bow-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bow-buttons button{font-size:12px;padding:13px 6px}.subtle{padding:15px;background:var(--pane);border:1px solid var(--edge);border-radius:12px}.diagram{width:100%;margin:10px 0 3px}.big{font-size:clamp(60px,10vw,93px);line-height:1.1;font-weight:900;letter-spacing:-5px;color:var(--accent)}.resulttop{display:flex;justify-content:space-between;align-items:start;gap:8px}.metric{background:var(--pane);border:1px solid var(--edge);padding:12px;border-radius:10px}.metric small{display:block;font-size:11px}.metric strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}.strip{height:8px;background:linear-gradient(90deg,#78a4db 0 35%,#74cda8 35% 65%,#ed995d 65%);position:relative;border-radius:8px;margin:24px 0 12px}.marker{position:absolute;top:-6px;width:4px;height:20px;border-radius:4px;background:var(--fg);transform:translateX(-50%)}.warn{color:var(--accent)}.danger{color:#f77775}.good{color:var(--okay)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}details{padding:17px 0;max-width:100%}summary{cursor:pointer;font-weight:700}footer{border-top:1px solid var(--edge);margin-top:25px;padding-top:12px;font-size:12px;color:var(--muted)}a{color:var(--accent)}[hidden]{display:none!important}.massbar{display:flex;height:13px;overflow:hidden;border-radius:8px;background:var(--edge);margin:12px 0}.massbar span{min-width:0}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.units{display:flex;align-items:center;gap:5px}.units select{padding:8px}.fine{font-size:12px}.labelmono{font-variant-numeric:tabular-nums}@media(max-width:860px){.layout{grid-template-columns:1fr}.bow-buttons{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.container{padding:12px}header{align-items:start;flex-direction:column}.panel{padding:15px}.toolbar{width:100%}.grid{gap:9px}.logo{width:50px;height:50px}.brand{font-size:17px}.big{font-size:72px}}
-.tipwrap{position:relative;display:inline-block;margin-left:5px}.tipbtn{padding:0 5px;font-size:12px;border-radius:50%;color:var(--accent)}.tiptext{display:none;position:absolute;z-index:10;left:0;top:100%;width:220px;max-width:65vw;padding:10px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;color:var(--fg);box-shadow:0 4px 15px #0003}.tipwrap:hover .tiptext,.tipwrap:focus-within .tiptext{display:block}.modebar{display:flex;gap:8px;margin-bottom:12px}.grid>.field{display:flex;flex-direction:column;align-self:stretch}.grid>.field>label{flex:1}.grid>.field>input,.grid>.field>select{margin-top:auto;min-height:46px}.tipwrap{margin-left:3px;vertical-align:middle}.tipbtn{padding:0 3px;line-height:1.2;border:0;background:transparent}.lab{margin-top:18px}.lab table{width:100%;border-collapse:collapse;font-size:12px}.lab td,.lab th{padding:9px 4px;border-bottom:1px solid var(--edge);text-align:right}.lab td:first-child,.lab th:first-child{text-align:left}.lab input,.lab select{width:100%}html[data-theme=light] .logo{filter:brightness(0)}.barelab{margin-top:18px}.barelab input,.barelab select,.barelab textarea{width:100%;min-width:0}.barelab textarea{font:inherit;color:var(--fg);background:var(--input);border:1px solid var(--edge);border-radius:9px;padding:10px}.barelab table{width:100%;border-collapse:collapse}.barelab td,.barelab th{padding:8px;border-bottom:1px solid var(--edge);text-align:left}.barelab button{margin-top:5px}.barelab .grid{align-items:stretch}.main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0}.main-tabs button{font-weight:700;padding:12px 5px;font-size:clamp(11px,2.5vw,15px);line-height:1.3}.main-tabs button[aria-selected=true]{background:var(--accent);color:#17120c;border-color:var(--accent)}</style></head><body><div class="container"><header><div class="identity"><img id="logo" class="logo" alt="ARROWNAUT astronaut and arrow logo"><div><div class="brand">ARROW<strong>NAUT</strong></div><div class="caps">ARCHERY LAB <span class="version">3.1</span></div></div></div><div class="toolbar"><button id="vi" type="button">VIE</button><button id="en" type="button">ENG</button><span class="units"><select id="lenUnit" aria-label="Length units"><option value="in">inch</option><option value="cm">cm</option></select><select id="massUnit" aria-label="Arrow mass units"><option value="gr">gr</option><option value="g">g</option></select></span><button id="themeBtn" aria-label="Toggle appearance" type="button">☀︎</button></div></header><nav class="main-tabs" role="tablist" aria-label="Archery Lab"><button type="button" id="tabCalc" role="tab" aria-controls="pageCalc" aria-selected="true">Calculator</button><button type="button" id="tabCompare" role="tab" aria-controls="pageCompare" aria-selected="false">Arrow Comparison</button><button type="button" id="tabBare" role="tab" aria-controls="pageBare" aria-selected="false">Barebow Lab</button></nav><div id="pageCalc" role="tabpanel" aria-labelledby="tabCalc">
-<h1 id="title">Arrow Spine Calculator</h1><p id="intro"></p><div class="layout"><section class="panel"><h2 id="setupTitle"></h2><h3 id="bowTitle"></h3><div class="bow-buttons" id="bows"></div><h3 id="equipmentTitle"></h3><div class="grid" id="equipment"></div><div id="compoundWrap" hidden><h3 id="compoundTitle"></h3><div class="grid" id="compound"></div></div><div id="tradWrap" hidden><h3 id="tradTitle"></h3><p id="tradHint"></p><div class="grid" id="tradFields"></div><p id="centerHint"></p><svg viewBox="0 0 300 100" width="100%" role="img" aria-label="Schematic center cut"><g fill="#8294aa"><rect x="15" y="15" width="48" height="55" rx="4"/><rect x="115" y="15" width="35" height="55" rx="4"/><rect x="215" y="15" width="24" height="55" rx="4"/></g><g stroke="currentColor" stroke-dasharray="3 3"><path d="M50 5V78 M150 5V78 M250 5V78"/></g><g fill="#ff9145"><circle cx="70" cy="42" r="7"/><circle cx="157" cy="42" r="7"/><circle cx="250" cy="42" r="7"/></g><g fill="currentColor" font-size="10" text-anchor="middle"><text x="50" y="93">Non-center</text><text x="150" y="93">Center cut</text><text x="250" y="93">Past center</text></g></svg><div id="woodWrap" hidden><label id="woodLabel" for="woodSpine"></label><input id="woodSpine" type="number" min="10" max="150" step="1" style="width:100%"><p id="woodHint"></p></div><p><a href="https://www.3riversarchery.com/" target="_blank" rel="noopener">3Rivers Archery</a> · <a href="https://eastonarchery.com/" target="_blank" rel="noopener">Easton</a></p></div><h3 id="builderTitle"></h3><div class="modebar"><button id="simple" type="button">Simple</button><button id="advanced" type="button">Advanced</button></div><div class="field"><label id="useLabel" for="intendedUse"></label><select id="intendedUse"></select></div><div class="subtle"><p class="fine" id="builderHint"></p><svg class="diagram" viewBox="0 0 520 98" role="img" aria-label="Arrow anatomy illustration"><rect x="60" y="45" width="380" height="10" rx="3" fill="#8294aa"/><path d="M50 41h-22v18h22" fill="none" stroke="#8294aa" stroke-width="5"/><path d="M55 45L78 18 150 18 172 45 M55 55L78 82 150 82 172 55" fill="#f28b49"/><rect x="428" y="45" width="19" height="10" fill="#dbb479"/><path d="M447 39L510 50 447 61Z" fill="#d7dbe1"/><g fill="currentColor" font-size="13" opacity=".8"><text x="48" y="12">Nock / Vanes</text><text x="242" y="32">Shaft</text><text x="411" y="91">Insert / Point</text></g></svg><div class="grid" id="builder"></div><div class="massbar" id="massbar" aria-label="Arrow mass distribution"></div><div class="legend" id="masslegend"></div></div><h3 id="performanceTitle"></h3><div class="grid" id="performance"></div><p id="err" class="danger" role="alert"></p><div class="actions"><button id="reset" type="button"></button><button id="save" type="button"></button></div><p id="savedNotice" class="fine"></p></section>
-<section class="panel"><div class="resulttop"><div><h2 id="resultTitle"></h2><div class="big labelmono" id="spine">—</div><small id="range"></small></div><span class="version" id="heuristicLabel">ESTIMATE</span></div><div class="strip"><div class="marker" id="marker"></div></div><p id="status"></p><p id="warning" class="warn"></p><h3 id="weightBreakdownTitle"></h3><div class="grid" id="summary"></div><h3 id="metricsTitle"></h3><div class="grid" id="metrics"></div><div class="subtle" id="focAssessment" hidden></div><div class="actions"><button id="copy" type="button" class="primary"></button><button id="ca" type="button"></button><button id="cb" type="button"></button></div><p id="cs" role="status"></p></section></div>
-<section class="panel lab"><h2 id="lt"></h2><p id="lh"></p><div class="grid"><div class="field"><label id="nl" for="sn"></label><input id="sn" maxlength="80"></div><div class="field"><label id="sl" for="ss"></label><select id="ss"></select></div></div><div class="actions"><button id="ls"></button><button id="la"></button><button id="ld"></button></div><p id="lsmsg"></p><h3 id="refs"></h3><p><a href="https://eastonarchery.com/" target="_blank" rel="noopener">Easton</a> · <a href="https://www.goldtip.com/" target="_blank" rel="noopener">Gold Tip</a> · <a href="https://www.victoryarchery.com/" target="_blank" rel="noopener">Victory</a></p></section></div><div id="pageCompare" role="tabpanel" aria-labelledby="tabCompare" hidden><section class="panel lab"><h2 id="ct"></h2><p id="ch"></p><div class="actions"><button id="editA"></button><button id="editB"></button><button id="cc"></button></div><div id="ctable"></div></section></div><div id="pageBare" role="tabpanel" aria-labelledby="tabBare" hidden><section class="panel barelab" id="barelab"><h2>Barebow Lab</h2><p id="bbintro"></p><h3 id="profileTitle"></h3><div class="grid"><div class="field"><label id="pnlabel" for="pn"></label><input id="pn" maxlength="80"></div><div class="field"><label id="pslabel" for="ps"></label><select id="ps"></select></div></div><div class="actions"><button id="pSave"></button><button id="pLoad"></button><button id="pDelete"></button></div><p id="pmsg"></p><h3 id="crawlTitle"></h3><p id="crawlHint"></p><div class="grid"><div class="field"><label id="distLabel" for="dist"></label><input id="dist" type="number" min="1" max="150" step="any" value="18"></div><div class="field"><label id="crawlLabel" for="crawl"></label><input id="crawl" type="number" min="0" max="100" step="any" value="25"></div></div><div class="actions"><button id="crawlSave"></button><button id="pointSave"></button></div><div id="crawlTable"></div><div class="grid"><div class="field"><label id="queryLabel" for="queryDist"></label><input id="queryDist" type="number" min="1" max="150" step="any" value="25"></div><div class="metric"><small id="estimateLabel"></small><strong id="crawlResult">—</strong></div></div><p id="crawlMsg"></p><h3 id="tuneTitle"></h3><div class="grid"><div class="field"><label id="dateLabel" for="td"></label><input id="td" type="date"></div><div class="field"><label id="tillerLabel" for="tt"></label><input id="tt" type="number" step="any"></div><div class="field"><label id="braceLabel" for="tb"></label><input id="tb" type="number" min="0" step="any"></div><div class="field"><label id="plungerLabel" for="tp"></label><input id="tp" maxlength="100"></div></div><label id="noteLabel" for="tn"></label><textarea id="tn" rows="3" maxlength="1000"></textarea><button id="tSave"></button><p id="tmsg"></p><div id="tlogs"></div></section></div><details><summary id="method"></summary><p id="notes"></p><p><a target="_blank" rel="noopener noreferrer" href="https://eastonarchery.com/">Easton</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.goldtip.com/">Gold Tip</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.victoryarchery.com/">Victory</a></p></details><footer id="disclaimer"></footer></div>
-<script>
-(function(){
-'use strict';
-var $=function(id){return document.getElementById(id);};
-var logoData='data:image/webp;base64,UklGRiYHAABXRUJQVlA4WAoAAAAQAAAARwAANQAAQUxQSGwGAAAB8IZt2zE3+/8dUQfR5FZsm7Vt27Zt27bNG2lqx7bbaQeNkzb2zOwvRtd1P3gdERNA/y11/hvoWXXfsMaAJV0zOw9Pu98MWOD4zDp19W0ruhGLbYJWPs6ubAVaa7+EbujAYYAXsPBhSuyRqTcqsZqY99yVB5R8vHlo85bD95JrgZzNNhoZB86/kyMN3xyi3zMBCNNnLOCuDOHLA41JrXnfw19Rue8PNbrzvgGo2edHv16QAQV2xPCvx2XN5wNIW8PR0ZCMVUX8IW8BoDlXAkA2ghjuloO/vIjR8UKc5Kggoq4xUHucGJ7bIFtK2hqYuwYEe1iQ8SmEmaoympOvQoFEI4Y2o2EEaczvsvV5ljA3OysrP/XxguNNr0yIiDMzG0BFGYDqQGJ2AzCLNA0+lS98OK+Lk42VpY1j4OTL0ZU4QTQkFgBeeRwHsISYnSLHfdKwx4uC2/0cOi67EZEnkYpTn6xpZz3zrGv7MAAoXaRH44G/dJnxr0KDrzqvv8Xb3budE0Pjs2R1thEA7jsTkbv8uzUxyokC3pBq/U3FJ53GxALy2J/qZIfdt5UBQM4YUuZmjSBmFwBYo8r2fUbnTuGA5FCgzkU1OaMm5kL5jhmpDiZmzUQABqhoL75mdaQFmQt+JaK1KmR3pr8BgBYhHhPLCwDIg5UGVG5yiASeGhERTatUkhy+2wzleJvSekd29OIAyPyJqFfdUg8RgPVEpLNTDqAl4Z9SqK5zuILF7Pi1AEBHIr8fh5ykiJmtOEXEvwoACrEUGi4ejOfsLINy9By3LLFJDHCOCiJI8AIMhlk3lJqxcg8Q7Rq/PK4e6TYVQCo9qmv/ARorVBVY5qADG3opSJsbGrGUtxfFtnlAs8tkVIJRmf8LzGVDUNS0sQzFOEfPZV4fAWzzboXWCiUMvYpjbNg1xd4DCq4hpDOGngUgigTTc07hLzYcZQ9TAVzJOM2r2T8NrG68hI9s2NaVNgKIf/hRV5Tk18TKtn+QqMOCzQ8oZ756a1TaEpDMyoZ0xLMQHAeVCWX7AuXYMbSZAYUa+a5avCCmdZbWQKEk/17ndh2oH95XpJ36+gQgzpgh80fAtV1KaD6wSdEQJsMGp8PVTCkAYDYzAZkon2J3X0V9CSCyGfwN0Z1c9wqZAc5txwJGepXjaYdlxdA0P+iPAzV4ECLocSKtXqvmyJEWHzGAiV4/a0+vz4aWBWbksFOK+Pk2BlZ9Vl58nfLle2lpkTDl2dHJLrwhXyEPZMC9FKLvQP373fUKDYp8ich42L2SmoQDg2z0iMiAx+cSkaDrvryKPe+b7bXTeQyg8tVidzKQNi55UqVKJrrc0YCITLpsefG5SBj/9MbRPXtP33mbLv0cuiBweEkRTzvOg/DDQ62IiDh5OORoP+m+BEDdnPl7p+mQSo59x3FLdh05cezwxll9vIKn3RTVyCqGaKfpUgVQEzbLzTx47pUkacKprsSo08VTq8cuLIJiDgt/Q2VT2vkpAVY2gUM6MMK177HoZo4MwA0WXqhSWZr0+MDiKQM6+rjaWlpY2rr6BvUetWj3lVe51VB7m4UFFZqob6mtKC0tLS0pk0iyo1/WQMOScSyQ/aqoOq3KP1zZs2zh7PEj+vbu13/01RSFCkXGFlti2WXqhfhyhSaAorWhvr6hsVkG1YrSDzs6cujfqGPebvKOm+/SpVWNCmjc9ONb3JODM9r/Tv9yfRMb15Aug0ePnTh5ysSxo3q3c7M0pP/HdUz1iAxNBQIO8UwFAj6RsZOrA0fXlIhjRGTI5ZkQ6RvpEJlwiHh8Ii6fKzAxFXC02V10gXRefc3Jy/Y9KMrN/TLWV5ifKYp0SBlIT8WWv2Z3vlF0gbomGtLYok88OnuVaN+t+XliUd4ULXwqlpd3ps/H3AN/zrrxwd0z/tKywt+N2sv8Lv3tXFw0dZawTfiHxiVdi3lGwh05y+lRKNH5cDOXyFAXgWY6oTXbi8P106RxyXX+Vyrj4uumrBISObcE+RXe+nt9RPIail0zs+XYV92N2BdXbnLnfRuD2+FEz2+QlgNqN6xY9WNs0smQbqVjrrwLaZtwuHt97LtskTm9lU9xbio2p8jNdL4117vk+PLF+dsnlKenlq0mCruujY0HEbnYu/xC5G5mY0tkZ0u+Q4b3syYy9+WSlzOR8x9k4Ov2qx8RWXqQXVCwExE52GjzfyVWUDgglAAAAHAGAJ0BKkgANgA+5WKmTikloyIs3fqpIByJaQAATs72M9vJe3ETNGpwh7iPICnsKG/BijewVC2liHFQAAD+7Nn//CA//gzf//AER/gPnlj/F4A3mWiHAXugfdk1sBCaDN+3QUOw+er8Adv8asCB9Edr7CmiTDSyuc0fE408DuxMe24DjQx9XXiX2NOXefpmRrgAAAA=';var blackFavicon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 72 54"><filter id="b"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><image width="72" height="54" xlink:href="'+logoData+'" filter="url(#b)"/></svg>');$('logo').src=logoData;$('favicon').href=blackFavicon;
-var state={lang:'vi',theme:'dark',lenUnit:'in',massUnit:'gr',bow:'Barebow',mode:'simple',use:'indoor'};
-var types=['Barebow','Olympic Recurve','Traditional','Compound'];
-var definitions=[
-['dw','Lực kéo thực tế / đỉnh (lbs)','Actual / peak draw weight (lbs)',42,10,100,.5,'lbs','equipment'],
-['dl','Chiều dài kéo','Draw length',30,15,35,.25,'length','equipment'],
-['al','Chiều dài thân tên','Arrow shaft length',28.74,15,36,.01,'length','equipment'],
-['sp','Spine hiện tại','Current shaft spine',500,150,2000,1,'spine','equipment'],
-['gpi','Trọng lượng thân tên (GPI)','Shaft weight (GPI)',7,2,25,.1,'gpi','builder'],
-['pw','Đầu tên','Point weight',110,0,400,1,'weight','builder'],
-['iw','Insert / Outsert','Insert / Outsert weight',0,0,200,1,'weight','builder'],
-['nock','Nock','Nock weight',8,0,100,1,'weight','builder'],
-['vanes','Tổng trọng lượng vanes / feathers','Total vanes / feathers weight',12,0,120,1,'weight','builder'],
-['other','Phụ kiện khác (collar, wrap...)','Other components (collar, wrap...)',0,0,200,1,'weight','builder'],
-['ibo','Tốc độ IBO (fps)','IBO speed (fps)',340,200,400,1,'fps','compound'],
-['let','Let-off (%)','Let-off (%)',80,0,95,1,'pct','compound'],
-['bh','Brace height','Brace height',6.5,4,10,.1,'length','compound'],
-['min','GPP tối thiểu của hãng (tùy chọn)','Manufacturer minimum GPP (optional)','',0,30,.1,'gpp','performance'],
-['bal','Khoảng cách từ rãnh nock đến điểm tên cân bằng (tùy chọn)','Measured balance from nock groove (optional)','',0,40,.01,'length','performance'],
-['fps','Tốc độ đo thực tế (fps, tùy chọn)','Measured speed (fps, optional)','',1,450,1,'fps','performance']
-];
-var cam='Medium',release='Mechanical';var trad={type:'Longbow',center:'Non-center cut',release:'Mediterranean',material:'Carbon',support:'Shelf',wood:''};var values={};definitions.forEach(function(d){values[d[0]]=d[3];});
-var txt={
-title:['Arrow Spine Calculator','Arrow Spine Calculator'],
-intro:['Nhập thông số cung và tên để tìm độ cứng thân tên (spine) phù hợp và tính các chỉ số hiệu suất. Kết quả là gợi ý, không phải bảng chọn tên chính thức.','Build your arrow, configure the bow, and estimate spine / performance. Results are advisory only.'],
-setupTitle:['Cấu hình thiết bị','Equipment configuration'],bowTitle:['01 / LOẠI CUNG','01 / BOW TYPE'],equipmentTitle:['02 / THÔNG SỐ CUNG & TÊN','02 / BOW & ARROW'],compoundTitle:['THÔNG SỐ COMPOUND (THAM KHẢO)','COMPOUND REFERENCE SETTINGS'],builderTitle:['03 / ARROW BUILDER','03 / ARROW BUILDER'],builderHint:['Nhập trọng lượng từng bộ phận của mũi tên để tính tổng trọng lượng và GPP (số grain trọng lượng tên trên mỗi pound lực kéo).','Enter each arrow component to calculate total arrow weight and GPP (grains of arrow weight per pound of draw weight).'],performanceTitle:['04 / HIỆU SUẤT & AN TOÀN','04 / PERFORMANCE & SAFETY'],resultTitle:['SPINE THAM KHẢO','ESTIMATED SPINE'],heuristicLabel:['ƯỚC LƯỢNG','ESTIMATE'],weightBreakdownTitle:['PHÂN BỔ KHỐI LƯỢNG','MASS BREAKDOWN'],metricsTitle:['CHỈ SỐ KỸ THUẬT','TECHNICAL METRICS'],reset:['Đặt lại','Reset'],save:['Lưu cấu hình','Save setup'],copy:['Sao chép cấu hình','Copy configuration'],method:['Cách tính và những điều cần lưu ý','Method, limitations and references'],notes:['Ứng dụng ước tính độ cứng thân tên dựa trên lực kéo, chiều dài tên và trọng lượng đầu tên. Công thức này chưa được hãng xác nhận: 600 × 40/W × (28/L)³ × (100/P)^0,25 × K. Compound K = 0,85 × (340/IBO)^0,7; cam, let-off và brace height chỉ là thông số lưu cấu hình, không được tính thêm. Công thức tốc độ IBO đơn giản là ước lượng, không thay thế máy chronograph. FOC yêu cầu điểm cân bằng đo thực tế từ rãnh nock. Trọng lượng shaft = chiều dài thân tên (inch) × GPI. Tất cả trọng lượng được quy đổi nội bộ về grain; đơn vị hiển thị chỉ là chuyển đổi.','Unvalidated heuristic: 600 × 40/W × (28/L)^3 × (100/P)^0.25 × K. Compound K = 0.85 × (340/IBO)^0.7; cam, let-off and brace height are recorded only, not applied as extra factors. IBO-based speed is a rough estimate, not a chronograph reading. FOC requires a measured balance point from the nock groove. Shaft mass = shaft length in inches × GPI. All masses are internally stored in grains; display units are conversions only.'],disclaimer:['ARROWNAUT Archery Lab 3.1 · Không phải bảng spine chính thức. Luôn kiểm tra bảng hãng shaft, trọng lượng tên tối thiểu theo hãng cung và tuning thực tế trước khi bắn. Dữ liệu cấu hình được lưu trên trình duyệt của bạn.','ARROWNAUT Archery Lab 3.1 · Not an official spine chart. Verify shaft charts, bow manufacturer minimum arrow weight and real-world tuning before shooting. Setups are saved locally in your browser.'],saved:['Đã lưu trên trình duyệt','Saved in your browser'],restored:['Đã khôi phục cấu hình đã lưu','Previous setup restored'],invalid:['Thông số không hợp lệ. Kiểm tra các ô được đánh dấu.','Invalid inputs. Check the highlighted fields.'],minimum:['Tên đang nhẹ hơn mức tối thiểu bạn đã nhập. Không sử dụng trước khi kiểm tra giới hạn an toàn của hãng cung.','GPP is below the manufacturer minimum you entered!'],noMinimum:['Bạn chưa nhập giới hạn trọng lượng tên tối thiểu của hãng cung. Ứng dụng chưa thể kiểm tra tên có quá nhẹ hay không.','No manufacturer minimum GPP entered.'],estimatedSpeed:['Tốc độ và năng lượng Compound là ước lượng, không phải số liệu đo.','Compound speed and energy are estimates, not measured values.'],balance:['Điểm cân bằng phải nằm trong chiều dài thân tên.','Balance point must fall within the shaft length.'],stiff:['Có xu hướng quá cứng','Tends too stiff'],weak:['Có xu hướng quá mềm','Tends too weak'],within:['Trong khoảng ước lượng','Within estimated range'],copied:['Đã sao chép','Copied'],copyFail:['Không thể sao chép tự động','Unable to copy automatically']
-};
-function T(k){return txt[k] ? txt[k][state.lang==='vi'?0:1]:k;}
-function numberFmt(n,dp){return Number(n).toFixed(dp);}
-function lFactor(){return state.lenUnit==='cm'?2.54:1;}
-function mFactor(){return state.massUnit==='g'?0.06479891:1;}
-function unitType(d){return d[7]==='length'?state.lenUnit:d[7]==='weight'?state.massUnit:d[7];}
-function shown(d){var v=values[d[0]];if(v===''||v===null)return '';return Number((v*(d[7]==='length'?lFactor():d[7]==='weight'?mFactor():1)).toFixed(d[7]==='length'?2:d[7]==='weight'&&state.massUnit==='g'?3:3));}
-function getRange(d){var fac=d[7]==='length'?lFactor():d[7]==='weight'?mFactor():1;return [Number((d[4]*fac).toFixed(4)),Number((d[5]*fac).toFixed(4)),d[7]==='length'&&state.lenUnit==='cm'?.1:d[7]==='weight'&&state.massUnit==='g'?.01:d[7]==='length'?d[7]&&d[5]===36?.01:.1:d[7]==='weight'?1:d[7]==='gpi'?.1:d[7]==='gpp'?.1:d[7]==='lbs'?.5:1];}
-function buildFields(){['equipment','builder','compound','performance'].forEach(function(group){$(group).innerHTML=definitions.filter(function(d){return d[8]===group;}).map(function(d){var r=getRange(d),name=state.lang==='vi'?d[1]:d[2],suffix=['length','weight'].includes(d[7])?' ('+unitType(d)+')':'';var tip=d[0]==='al'?'<span class="tipwrap"><button type="button" class="tipbtn" aria-label="Arrow length information">ⓘ</button><span class="tiptext" role="tooltip">'+(state.lang==='vi'?'Đo từ điểm rãnh nock tiếp xúc với dây cung đến hết thân carbon, không tính đầu mũi tên.':'Measure from the nock groove where it contacts the bowstring to the end of the carbon shaft, excluding the arrow point.')+'</span></span>':'';return '<div class="field" '+(state.mode==='simple'&&group==='builder'&&d[0]!=='pw'?'hidden':'')+'><label for="'+d[0]+'">'+name+suffix+tip+'</label><input id="'+d[0]+'" type="number" inputmode="decimal" min="'+r[0]+'" max="'+r[1]+'" step="any" value="'+shown(d)+'"></div>';}).join('');});$('compound').insertAdjacentHTML('beforeend','<div class="field"><label for="cam">Cam profile</label><select id="cam"><option>Soft</option><option>Medium</option><option>Aggressive</option></select></div><div class="field"><label for="release">Release type</label><select id="release"><option>Mechanical</option><option>Finger</option></select></div>');$('cam').value=cam;$('release').value=release;$('cam').onchange=function(){cam=this.value;calc();};$('release').onchange=function(){release=this.value;calc();};definitions.forEach(function(d){$(d[0]).addEventListener('input',function(){var raw=$(d[0]).value;if(raw===''){values[d[0]]='';}else{var converted=Number(raw)/(d[7]==='length'?lFactor():d[7]==='weight'?mFactor():1);values[d[0]]=converted;}calc();});});}
-function setBowButtons(){$('bows').innerHTML=types.map(function(b){return '<button type="button" data-bow="'+b+'">'+b+'</button>';}).join('');Array.prototype.forEach.call(document.querySelectorAll('[data-bow]'),function(el){el.addEventListener('click',function(){state.bow=el.dataset.bow;calc();});});}
-function toMass(n){return (n*mFactor()).toFixed(state.massUnit==='g'?2:1)+' '+state.massUnit;}
-function massRows(list){return list.map(function(row){return '<div class="metric"><small>'+row[0]+'</small><strong>'+row[1]+'</strong></div>';}).join('');}
-function calc(){$('focAssessment').hidden=true;tradUpdate();$('marker').hidden=false;
-var simple=state.mode==='simple',compound=state.bow==='Compound';$('weightBreakdownTitle').hidden=simple;$('summary').hidden=simple;$('massbar').hidden=simple;$('masslegend').hidden=simple;$('compoundWrap').hidden=!compound;Array.prototype.forEach.call(document.querySelectorAll('[data-bow]'),function(b){b.classList.toggle('active',b.dataset.bow===state.bow);});
-var needed=definitions.filter(function(d){return (d[8]!=='compound'||compound)&&(!simple||d[8]!=='builder'||d[0]==='pw');});var bad=needed.some(function(d){var val=values[d[0]],inp=$(d[0]);var fail=(val===''&&d[3]!=='')||(val!==''&&(!Number.isFinite(Number(val))||Number(val)<d[4]-1e-7||Number(val)>d[5]+1e-7));inp.style.borderColor=fail?'#f77775':'';return fail;});if(bad){result=null;window.arrowReport='';$('err').textContent=T('invalid');$('spine').textContent='—';$('metrics').innerHTML='';$('summary').innerHTML='';$('range').textContent=$('status').textContent=$('warning').textContent='';$('massbar').innerHTML='';$('masslegend').innerHTML='';return;}
-$('err').textContent='';var V=function(k){return values[k]===''?NaN:Number(values[k]);};
-var dw=V('dw'),len=V('al'),front=V('pw')+(simple?0:V('iw')),shaft=len*V('gpi'),rear=V('nock')+V('vanes')+V('other'),mass=simple?NaN:shaft+front+rear,gpp=mass/dw;
-var k=state.bow==='Traditional'?1.05:compound?.85:1;if(compound)k*=Math.pow(340/V('ibo'),.7);
-var theoretical=600*40/dw*Math.pow(28/len,3)*Math.pow(100/Math.max(1,front),.25)*k;var sizes=[150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,1000,1100,1200,1300,1400,1500,1600,1800,2000];var nearest=sizes.reduce(function(a,b){return Math.abs(a-theoretical)<=Math.abs(b-theoretical)?a:b;});var ratio=V('sp')/theoretical;
-$('spine').textContent=nearest;$('range').textContent=(state.lang==='vi'?'Khoảng ước lượng: ':'Estimated range: ')+Math.round(theoretical*.9)+' – '+Math.round(theoretical*1.1);$('marker').style.left=Math.max(1,Math.min(99,50+(ratio-1)*150))+'%';$('status').textContent=ratio<.9?T('stiff'):ratio>1.1?T('weak'):T('within');$('status').className=ratio>=.9&&ratio<=1.1?'good':'warn';
-var segments=[['Shaft',shaft,'#8ca3bd'],['Point',V('pw'),'#ff9145'],['Insert',V('iw'),'#d8ae75'],['Nock',V('nock'),'#70aaf4'],['Vanes',V('vanes'),'#69cc9e'],['Other',V('other'),'#b9a3dc']];
-$('massbar').innerHTML=segments.map(function(x){return '<span title="'+x[0]+': '+toMass(x[1])+'" style="width:'+(x[1]/mass*100)+'%;background:'+x[2]+'"></span>';}).join('');
-$('masslegend').innerHTML=segments.map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+Math.round(100*x[1]/mass)+'%</span>';}).join('');
-$('summary').innerHTML=massRows([[state.lang==='vi'?'Tổng trọng lượng':'Total arrow mass',toMass(mass)],[state.lang==='vi'?'GPP':'GPP',gpp.toFixed(2)],[state.lang==='vi'?'Thân tên':'Shaft',toMass(shaft)],[state.lang==='vi'?'Đầu + insert':'Point + insert',toMass(front)]]);
-var fps=V('fps'),estimated=false;if(!simple&&!Number.isFinite(fps)&&compound){fps=V('ibo')+10*(V('dl')-30)+(dw-70)*.7-(mass-350)*.3;estimated=true;if(fps<=0||fps>450)fps=NaN;}
-var balance=V('bal'),foc=Number.isFinite(balance)&&balance<=len?100*(balance-len/2)/len:NaN,ke=mass*fps*fps/450240,momentum=mass*fps/225218;
-var items=[[(state.lang==='vi'?'Spine tính toán':'Calculated spine'),Math.round(theoretical)],[(state.lang==='vi'?'Chiều dài thân':'Shaft length'),(len*lFactor()).toFixed(2)+' '+state.lenUnit],['FOC',Number.isFinite(foc)?foc.toFixed(1)+'%':'—'],[(state.lang==='vi'?'Độ võng tĩnh':'Static deflection'),(V('sp')*.0254).toFixed(2)+' mm'],[(state.lang==='vi'?'Tốc độ':'Speed')+(estimated?' ~':''),Number.isFinite(fps)?fps.toFixed(1)+' fps':'—'],[(state.lang==='vi'?'Động năng':'Kinetic energy'),Number.isFinite(ke)?ke.toFixed(1)+' ft·lbf / '+(ke*1.35582).toFixed(1)+' J':'—'],[(state.lang==='vi'?'Động lượng':'Momentum'),Number.isFinite(momentum)?momentum.toFixed(3)+' slug·ft/s':'—'],[(state.lang==='vi'?'Trọng lượng tên tối thiểu':'Minimum arrow mass'),Number.isFinite(V('min'))?toMass(V('min')*dw):'—']];
-if(simple)items=items.filter(function(x,i){return i!==5&&i!==6;});$('metrics').innerHTML=massRows(items);renderFoc(foc);
-var warns=[];if(simple)warns.push(state.lang==='vi'?'Simple: chỉ dùng trọng lượng đầu tên, chưa tính insert và tổng khối lượng.':'Simple: point weight only; insert and total mass are not included.');if(Number.isFinite(V('min'))&&gpp<V('min'))warns.push(T('minimum'));if(!simple&&!Number.isFinite(V('min')))warns.push(T('noMinimum'));if(Number.isFinite(balance)&&balance>len)warns.push(T('balance'));if(estimated)warns.push(T('estimatedSpeed'));$('warning').textContent=warns.join(' ');
-result={use:useName(state.use),bow:state.bow,mode:state.mode,draw:dw,length:len,point:V('pw'),spine:V('sp'),target:nearest,mass:mass,gpp:gpp,foc:foc,fps:fps,ke:ke,momentum:momentum,estimated:estimated};if(state.bow==='Traditional'){result.traditional=Object.assign({},trad);if(['Wood','Bamboo'].includes(trad.material)){result.spine=null;result.target=null;result.woodSpine=trad.wood===''?null:Number(trad.wood);$('spine').textContent='—';$('range').textContent=L('Dùng bảng spine pound của nhà cung cấp tên gỗ.','Use the wooden shaft supplier pound-spine chart.');$('status').textContent='';$('marker').hidden=true;}}window.arrowReport='ARROWNAUT ARCHERY LAB 3.1\n'+state.bow+'\n'+(compound?'Cam: '+cam+' / Release: '+release+'\n':'')+definitions.filter(function(d){return d[8]!=='compound'||compound;}).map(function(d){return d[2]+': '+(values[d[0]]===''?'':values[d[0]]);}).join('\n')+'\n'+items.map(function(a){return a.join(': ');}).join('\n')+'\nUnvalidated heuristic; manufacturer verification required.';
-}
-function render(){renderUse();document.documentElement.lang=state.lang;document.documentElement.dataset.theme=state.theme;$('vi').classList.toggle('active',state.lang==='vi');$('en').classList.toggle('active',state.lang==='en');$('lenUnit').value=state.lenUnit;$('massUnit').value=state.massUnit;$('themeBtn').textContent=state.theme==='dark'?'☀︎':'☾';Object.keys(txt).forEach(function(k){if($(k))$(k).textContent=T(k);});$('favicon').href=blackFavicon;$('simple').classList.toggle('active',state.mode==='simple');$('advanced').classList.toggle('active',state.mode==='advanced');if(state.mode==='simple')$('builderHint').textContent=state.lang==='vi'?'Chỉ cần nhập trọng lượng đầu tên để tìm spine tham khảo. Muốn tính tổng trọng lượng và GPP, hãy chọn Advanced.':'Enter point weight to estimate spine. Choose Advanced to calculate total arrow weight and GPP.';setBowButtons();buildFields();tradRender();calc();labRender();bareRender();}
-$('simple').onclick=function(){state.mode='simple';render();};$('advanced').onclick=function(){state.mode='advanced';render();};$('vi').onclick=function(){state.lang='vi';render();};$('en').onclick=function(){state.lang='en';render();};$('lenUnit').onchange=function(){state.lenUnit=this.value;render();};$('massUnit').onchange=function(){state.massUnit=this.value;render();};$('themeBtn').onclick=function(){state.theme=state.theme==='dark'?'light':'dark';render();};
-$('reset').onclick=function(){definitions.forEach(function(d){values[d[0]]=d[3];});state.bow='Barebow';state.mode='simple';cam='Medium';release='Mechanical';trad={type:'Longbow',center:'Non-center cut',release:'Mediterranean',material:'Carbon',support:'Shelf',wood:''};render();$('savedNotice').textContent='';};$('save').onclick=function(){try{localStorage.setItem('arrownaut-v21',JSON.stringify({state:state,values:values,cam:cam,release:release,trad:trad}));$('savedNotice').textContent=T('saved');}catch(e){$('savedNotice').textContent='Storage unavailable';}};
-$('copy').onclick=function(){if(!window.arrowReport)return;var text=window.arrowReport;var btn=this;navigator.clipboard.writeText(text).then(function(){btn.textContent=T('copied');setTimeout(function(){btn.textContent=T('copy');},1600);}).catch(function(){var area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();try{document.execCommand('copy');btn.textContent=T('copied');}catch(e){alert(T('copyFail'));}area.remove();});};
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10141c" />
+    <meta name="description" content="ARROWNAUT Archery Lab — Arrow spine, arrow builder, FOC and performance calculator" />
+    <title>ARROWNAUT Archery Lab 3.2</title>
+    <link id="favicon" rel="icon" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f16;
+        --panel: #151b25;
+        --pane: #1e2632;
+        --input: #0f1621;
+        --edge: #303a49;
+        --fg: #f5f7fa;
+        --muted: #a7b2c1;
+        --accent: #ff9145;
+        --soft: #8fb8e3;
+        --okay: #74d3aa;
+      }
+      html[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f3f5f8;
+        --panel: #fff;
+        --pane: #f4f6f9;
+        --input: #fff;
+        --edge: #dce2e9;
+        --fg: #192331;
+        --muted: #657588;
+        --accent: #b94d0d;
+        --soft: #3972ac;
+        --okay: #16805a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font:
+          15px/1.55 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .container {
+        max-width: 1210px;
+        margin: auto;
+        padding: 20px;
+      }
+      header {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--edge);
+        padding: 8px 0 18px;
+      }
+      .identity {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+      }
+      .brand {
+        letter-spacing: 3px;
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--fg);
+      }
+      .brand strong {
+        color: var(--accent);
+      }
+      .caps {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--accent);
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .button,
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select,
+      input {
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        padding: 10px 12px;
+        color: var(--fg);
+        background: var(--input);
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      .active,
+      .primary {
+        background: var(--accent) !important;
+        color: #17120c !important;
+        border-color: var(--accent) !important;
+        font-weight: 750;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 43px);
+        letter-spacing: -1px;
+        margin: 22px 0 4px;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0 0 14px;
+      }
+      h3 {
+        font-size: 12px;
+        color: var(--accent);
+        letter-spacing: 1.5px;
+        margin: 24px 0 12px;
+      }
+      p {
+        color: var(--muted);
+      }
+      small,
+      .hint {
+        color: var(--muted);
+      }
+      .version {
+        padding: 4px 8px;
+        border: 1px solid var(--edge);
+        border-radius: 20px;
+        font-size: 11px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        border-radius: 17px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+      }
+      .field {
+        min-width: 0;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 5px;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        min-width: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .bow-buttons {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .bow-buttons button {
+        font-size: 12px;
+        padding: 13px 6px;
+      }
+      .subtle {
+        padding: 15px;
+        background: var(--pane);
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+      }
+      .diagram {
+        width: 100%;
+        margin: 10px 0 3px;
+      }
+      .big {
+        font-size: clamp(60px, 10vw, 93px);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -5px;
+        color: var(--accent);
+      }
+      .resulttop {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 8px;
+      }
+      .metric {
+        background: var(--pane);
+        border: 1px solid var(--edge);
+        padding: 12px;
+        border-radius: 10px;
+      }
+      .metric small {
+        display: block;
+        font-size: 11px;
+      }
+      .metric strong {
+        display: block;
+        font-size: 19px;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+      }
+      .strip {
+        height: 8px;
+        background: linear-gradient(90deg, #78a4db 0 35%, #74cda8 35% 65%, #ed995d 65%);
+        position: relative;
+        border-radius: 8px;
+        margin: 24px 0 12px;
+      }
+      .marker {
+        position: absolute;
+        top: -6px;
+        width: 4px;
+        height: 20px;
+        border-radius: 4px;
+        background: var(--fg);
+        transform: translateX(-50%);
+      }
+      .warn {
+        color: var(--accent);
+      }
+      .danger {
+        color: #f77775;
+      }
+      .good {
+        color: var(--okay);
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      details {
+        padding: 17px 0;
+        max-width: 100%;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      footer {
+        border-top: 1px solid var(--edge);
+        margin-top: 25px;
+        padding-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .massbar {
+        display: flex;
+        height: 13px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--edge);
+        margin: 12px 0;
+      }
+      .massbar span {
+        min-width: 0;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .legend i {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        margin-right: 4px;
+      }
+      .units {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .units select {
+        padding: 8px;
+      }
+      .fine {
+        font-size: 12px;
+      }
+      .labelmono {
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .bow-buttons {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 560px) {
+        .container {
+          padding: 12px;
+        }
+        header {
+          align-items: start;
+          flex-direction: column;
+        }
+        .panel {
+          padding: 15px;
+        }
+        .toolbar {
+          width: 100%;
+        }
+        .grid {
+          gap: 9px;
+        }
+        .logo {
+          width: 50px;
+          height: 50px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .big {
+          font-size: 72px;
+        }
+      }
+      .modebar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .grid > .field {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+      }
+      .grid > .field > label {
+        flex: 1;
+      }
+      .grid > .field > input,
+      .grid > .field > select {
+        margin-top: auto;
+        min-height: 46px;
+      }
+      .lab {
+        margin-top: 18px;
+      }
+      .lab table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .lab td,
+      .lab th {
+        padding: 9px 4px;
+        border-bottom: 1px solid var(--edge);
+        text-align: right;
+      }
+      .lab td:first-child,
+      .lab th:first-child {
+        text-align: left;
+      }
+      .lab input,
+      .lab select {
+        width: 100%;
+      }
+      html[data-theme="light"] .logo {
+        filter: brightness(0);
+      }
+      .barelab {
+        margin-top: 18px;
+      }
+      .barelab input,
+      .barelab select,
+      .barelab textarea {
+        width: 100%;
+        min-width: 0;
+      }
+      .barelab textarea {
+        font: inherit;
+        color: var(--fg);
+        background: var(--input);
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        padding: 10px;
+      }
+      .barelab table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .barelab td,
+      .barelab th {
+        padding: 8px;
+        border-bottom: 1px solid var(--edge);
+        text-align: left;
+      }
+      .barelab button {
+        margin-top: 5px;
+      }
+      .barelab .grid {
+        align-items: stretch;
+      }
+      .main-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 16px 0;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        padding: 8px 0;
+      }
+      .main-tabs button {
+        font-weight: 700;
+        padding: 12px 5px;
+        font-size: clamp(11px, 2.5vw, 15px);
+        line-height: 1.3;
+      }
+      .main-tabs button[aria-selected="true"] {
+        background: var(--accent);
+        color: #17120c;
+        border-color: var(--accent);
+      }
+      html {
+        scroll-padding-block: 86px 24px;
+      }
+      :root {
+        --bad: #ff948e;
+        --on-accent: #1a120b;
+      }
+      html[data-theme="light"] {
+        --muted: #54667a;
+        --bad: #b52531;
+        --on-accent: white;
+        --okay: #087550;
+      }
+      html[data-theme="light"] .active,
+      html[data-theme="light"] .primary,
+      html[data-theme="light"] .main-tabs [aria-selected="true"] {
+        color: var(--on-accent) !important;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:disabled:hover {
+        border-color: var(--edge);
+      }
+      button,
+      select,
+      input {
+        min-height: 42px;
+      }
+      button,
+      small,
+      .subtle,
+      p {
+        overflow-wrap: anywhere;
+      }
+      p:empty {
+        display: none;
+      }
+      p.fine {
+        margin: 9px 0;
+      }
+      [aria-invalid="true"] {
+        border-color: var(--bad);
+      }
+      .danger,
+      .error {
+        color: var(--bad);
+      }
+      .error:not(:empty) {
+        display: block;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+      #records {
+        padding: 0;
+        border: 0;
+        min-width: 0;
+        margin: 0;
+      }
+      #records:disabled {
+        opacity: 0.52;
+      }
+      #activeName {
+        margin-top: 14px;
+        font-size: 14px;
+        border-left: 3px solid var(--accent);
+      }
+      #ctable {
+        overflow-x: auto;
+        margin-top: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      #ctable th {
+        color: var(--muted);
+      }
+      #ctable td {
+        max-width: 18em;
+        vertical-align: middle;
+      }
+      #ctable tr:nth-child(odd) td {
+        background: var(--pane);
+      }
+      #ctable td,
+      #ctable th {
+        padding: 12px;
+        font-size: 14px;
+      }
+      #ctable td:not(:first-child) {
+        font-weight: 600;
+      }
+      #ctable tr:last-child td {
+        border: 0;
+      }
+      #ctable td:first-child,
+      #ctable th:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--panel);
+        min-width: 95px;
+      }
+      #ctable td:nth-child(n + 2) {
+        min-width: 125px;
+      }
+      #intendedUse {
+        margin-bottom: 14px;
+      }
+      #builderHint {
+        margin-top: 0;
+      }
+      #manualCopy {
+        width: 100%;
+        background: var(--input);
+        color: var(--fg);
+      }
+      #jump {
+        display: none;
+      }
+      #results {
+        border-top: 3px solid var(--accent);
+        scroll-margin: 0;
+      }
+      #results:focus {
+        outline: none;
+      }
+      #results h2 {
+        font-size: 14px;
+        letter-spacing: 1.6px;
+        margin-bottom: 2px;
+      }
+      #results .version {
+        white-space: nowrap;
+        color: var(--accent);
+      }
+      #status {
+        font-weight: 700;
+        margin: 10px 0;
+      }
+      #basis {
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      #focAssessment {
+        margin: 18px 0 10px;
+      }
+      #focAssessment p {
+        font-size: 13px;
+        margin: 7px 0 0;
+      }
+      .scaleLabels,
+      .focHead {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .focHead {
+        align-items: center;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .focHead strong {
+        font-size: 20px;
+      }
+      .scaleLabels {
+        color: var(--muted);
+      }
+      #spineScale .strip {
+        margin-top: 18px;
+      }
+      #focAssessment .strip {
+        margin: 15px 0;
+      }
+      #warning {
+        font-size: 14px;
+      }
+      #metrics .metric strong {
+        font-size: 16px;
+      }
+      #summary,
+      #metrics {
+        gap: 9px;
+      }
+      #results .actions button {
+        flex: auto;
+      }
+      #results .actions button:first-child {
+        flex-basis: 100%;
+      }
+      .backup {
+        border-block: 1px solid var(--edge);
+        margin-top: 20px;
+      }
+      .backup summary {
+        color: var(--accent);
+      }
+      @media (min-width: 861px) {
+        #results {
+          position: sticky;
+          top: 82px;
+          max-height: calc(100dvh - 100px);
+          overflow-y: auto;
+          scrollbar-width: thin;
+          scrollbar-color: var(--edge) transparent;
+        }
+      }
+      @media (max-width: 860px) {
+        body:has(#pageCalc:not([hidden])) {
+          padding-bottom: calc(75px + env(safe-area-inset-bottom));
+        }
+        html {
+          scroll-padding-bottom: 95px;
+        }
+        #jump {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+          background: var(--panel);
+          border: 0;
+          border-top: 1px solid var(--edge);
+          border-radius: 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          z-index: 19;
+          box-shadow: 0 -6px 20px #0002;
+          gap: 7px;
+        }
+        #jump span {
+          color: var(--muted);
+          font-size: 12px;
+          line-height: 1.3;
+          text-align: left;
+        }
+        #jump b {
+          color: var(--fg);
+          font-size: 17px;
+          display: block;
+          font-variant-numeric: tabular-nums;
+        }
+        #jump #quickSpine {
+          color: var(--accent);
+        }
+        #jump .arrow {
+          border-radius: 50%;
+          background: var(--accent);
+          color: var(--on-accent);
+          width: 34px;
+          text-align: center;
+          font-size: 21px;
+          line-height: 34px;
+        }
+        #ctable td,
+        #ctable th {
+          font-size: 12px;
+          padding: 9px 5px;
+        }
+        #ctable td:nth-child(n + 2) {
+          min-width: 75px;
+        }
+        #ctable td:first-child,
+        #ctable th:first-child {
+          min-width: 73px;
+          max-width: 95px;
+        }
+        input,
+        select,
+        textarea {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 560px) {
+        header {
+          gap: 12px;
+          padding: 0 0 10px;
+        }
+        .toolbar {
+          flex-wrap: nowrap;
+          gap: 4px;
+          justify-content: space-between;
+        }
+        .toolbar button,
+        .units select {
+          padding-inline: 7px;
+          font-size: 14px;
+        }
+        .main-tabs {
+          margin: 6px 0;
+          gap: 5px;
+        }
+        .main-tabs button {
+          font-size: 12px;
+          padding: 9px 4px;
+        }
+        #intro {
+          font-size: 14px;
+          margin-top: 5px;
+        }
+        .actions button {
+          flex: 1 1 auto;
+          font-size: 14px;
+        }
+        h1 {
+          line-height: 1.15;
+          margin-top: 15px;
+        }
+        .subtle {
+          padding: 12px;
+        }
+        .field input,
+        .field select {
+          padding-inline: 8px;
+        }
+        .grid .field label {
+          line-height: 1.4;
+        }
+        .metric {
+          padding: 9px;
+        }
+        #results .version {
+          font-size: 10px;
+        }
+        .modebar button {
+          flex: 1;
+        }
+        #builderHint {
+          line-height: 1.4;
+        }
+        .barelab .grid:has(#ps) {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="identity">
+          <img id="logo" class="logo" alt="ARROWNAUT astronaut and arrow logo" />
+          <div>
+            <div class="brand">ARROW<strong>NAUT</strong></div>
+            <div class="caps">ARCHERY LAB <span class="version">3.2</span></div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="vi" type="button">VIE</button><button id="en" type="button">ENG</button
+          ><span class="units"
+            ><select id="lenUnit" aria-label="Length units">
+              <option value="in">inch</option>
+              <option value="cm">cm</option></select
+            ><select id="massUnit" aria-label="Arrow mass units">
+              <option value="gr">gr</option>
+              <option value="g">g</option>
+            </select></span
+          ><button id="themeBtn" aria-label="Toggle appearance" type="button">☀︎</button>
+        </div>
+      </header>
+      <nav class="main-tabs" role="tablist" aria-label="Archery Lab">
+        <button type="button" id="tabCalc" role="tab" aria-controls="pageCalc" aria-selected="true">Calculator</button
+        ><button type="button" id="tabCompare" role="tab" aria-controls="pageCompare" aria-selected="false">Arrow Comparison</button
+        ><button type="button" id="tabBare" role="tab" aria-controls="pageBare" aria-selected="false">Barebow Lab</button>
+      </nav>
+      <p id="storageStatus" class="danger" role="status"></p>
+      <div id="pageCalc" role="tabpanel" aria-labelledby="tabCalc">
+        <h1 id="title">Arrow Spine Calculator</h1>
+        <p id="intro"></p>
+        <div class="layout">
+          <button type="button" id="jump" aria-controls="results">
+            <span>Spine <b id="quickSpine"></b></span><span>FOC <b id="quickFoc"></b></span
+            ><span id="quickMass">GPP <b id="quickGpp"></b></span><span class="arrow" aria-hidden="true">↓</span>
+          </button>
+          <section class="panel">
+            <h2 id="setupTitle"></h2>
+            <h3 id="bowTitle"></h3>
+            <div class="bow-buttons" id="bows"></div>
+            <h3 id="equipmentTitle"></h3>
+            <div class="grid" id="equipment"></div>
+            <p class="fine" id="lengthHelp"></p>
+            <div id="compoundWrap" hidden>
+              <h3 id="compoundTitle"></h3>
+              <div class="grid" id="compound"></div>
+            </div>
+            <div id="tradWrap" hidden>
+              <h3 id="tradTitle"></h3>
+              <p id="tradHint"></p>
+              <div class="grid" id="tradFields"></div>
+              <p id="centerHint"></p>
+              <svg viewBox="0 0 300 100" width="100%" role="img" aria-label="Schematic center cut">
+                <g fill="#8294aa">
+                  <rect x="15" y="15" width="48" height="55" rx="4" />
+                  <rect x="115" y="15" width="35" height="55" rx="4" />
+                  <rect x="215" y="15" width="24" height="55" rx="4" />
+                </g>
+                <g stroke="currentColor" stroke-dasharray="3 3"><path d="M50 5V78 M150 5V78 M250 5V78" /></g>
+                <g fill="#ff9145">
+                  <circle cx="70" cy="42" r="7" />
+                  <circle cx="157" cy="42" r="7" />
+                  <circle cx="250" cy="42" r="7" />
+                </g>
+                <g fill="currentColor" font-size="10" text-anchor="middle">
+                  <text x="50" y="93">Non-center</text>
+                  <text x="150" y="93">Center cut</text>
+                  <text x="250" y="93">Past center</text>
+                </g>
+              </svg>
+              <div id="woodWrap" hidden>
+                <label id="woodLabel" for="woodSpine"></label
+                ><input id="woodSpine" type="number" min="10" max="150" step="1" style="width: 100%" />
+                <p id="woodHint"></p>
+              </div>
+              <p>
+                <a href="https://www.3riversarchery.com/" target="_blank" rel="noopener">3Rivers Archery</a> ·
+                <a href="https://eastonarchery.com/" target="_blank" rel="noopener">Easton</a>
+              </p>
+            </div>
+            <h3 id="builderTitle"></h3>
+            <div class="modebar">
+              <button id="simple" type="button">Simple</button><button id="advanced" type="button">Advanced</button>
+            </div>
+            <div class="field">
+              <label id="useLabel" for="intendedUse"></label
+              ><select id="intendedUse"></select>
+            </div>
+            <div class="subtle">
+              <p class="fine" id="builderHint"></p>
+              <svg class="diagram" viewBox="0 0 520 98" role="img" aria-label="Arrow anatomy illustration">
+                <rect x="60" y="45" width="380" height="10" rx="3" fill="#8294aa" />
+                <path d="M50 41h-22v18h22" fill="none" stroke="#8294aa" stroke-width="5" />
+                <path d="M55 45L78 18 150 18 172 45 M55 55L78 82 150 82 172 55" fill="#f28b49" />
+                <rect x="428" y="45" width="19" height="10" fill="#dbb479" />
+                <path d="M447 39L510 50 447 61Z" fill="#d7dbe1" />
+                <g fill="currentColor" font-size="13" opacity=".8">
+                  <text x="48" y="12">Nock / Vanes</text>
+                  <text x="242" y="32">Shaft</text>
+                  <text x="411" y="91">Insert / Point</text>
+                </g>
+              </svg>
+              <div class="grid" id="builder"></div>
+              <div class="massbar" id="massbar" aria-label="Arrow mass distribution"></div>
+              <div class="legend" id="masslegend"></div>
+            </div>
+            <h3 id="performanceTitle"></h3>
+            <div class="grid" id="performance"></div>
+            <p id="balanceHelp" class="fine"></p>
+            <p id="err" class="danger" role="alert"></p>
+            <div class="actions"><button id="reset" type="button"></button><button id="save" type="button"></button></div>
+            <p id="savedNotice" class="fine" role="status"></p>
+          </section>
+          <section class="panel" id="results" tabindex="-1">
+            <div class="resulttop">
+              <div>
+                <h2 id="resultTitle"></h2>
+                <div class="big labelmono" id="spine">—</div>
+                <small id="range"></small>
+              </div>
+              <span class="version" id="heuristicLabel">ESTIMATE</span>
+            </div>
+            <div id="spineScale" hidden>
+              <div class="strip"><div class="marker" id="marker"></div></div>
+              <div class="scaleLabels fine">
+                <span id="hardLabel"></span><span id="centerLabel"></span><span id="softLabel"></span>
+              </div>
+            </div>
+            <p id="status" role="status"></p>
+            <p class="fine" id="basis"></p>
+            <a class="fine" id="chart" href="https://eastonarchery.com/targetshaftselector/" rel="noopener" target="_blank"
+              >Easton · Target Shaft Selector ↗</a
+            >
+            <p id="warning" class="warn" role="status"></p>
+            <div class="subtle" id="focAssessment" hidden></div>
+            <h3 id="weightBreakdownTitle"></h3>
+            <div class="grid" id="summary"></div>
+            <h3 id="metricsTitle"></h3>
+            <div class="grid" id="metrics"></div>
 
-var result=null;
-function read(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}}
-function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
-var ab=read('arrownaut-ab22',{}),lib=read('arrownaut-lib22',[]);
-function L(a,b){return state.lang==='vi'?a:b;}
-function E(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function N(n){return typeof n==='number'&&Number.isFinite(n);}
-function labRender(){
-var labels={ct:L('So sánh tên A/B','Arrow comparison A/B'),ch:L('Trong Calculator, lưu bộ tên thứ nhất vào A, thay đổi thông số rồi lưu bộ thứ hai vào B. Bảng bên dưới cho biết hai bộ tên khác nhau thế nào. Chọn Chỉnh sửa A/B để mở lại cấu hình.','In Calculator, save your first arrow as A, change the inputs and save the second as B. The table shows their differences. Select Edit A/B to reopen a setup.'),ca:L('Lưu vào A','Save as A'),cb:L('Lưu vào B','Save as B'),editA:L('Chỉnh sửa A','Edit Arrow A'),editB:L('Chỉnh sửa B','Edit Arrow B'),cc:L('Xóa so sánh','Clear comparison'),lt:L('Thư viện shaft cá nhân','Personal shaft library'),lh:L('Đặt tên mẫu thân tên rồi lưu spine và GPI (trọng lượng mỗi inch thân tên) để lần sau không cần nhập lại. Thông số do bạn cung cấp, chưa được hãng xác nhận.','Save a shaft name, spine and GPI (grains per inch) to reuse later. These are your entries, not verified manufacturer data.'),nl:L('Tên shaft','Shaft name'),sl:L('Shaft đã lưu','Saved shaft'),ls:L('Lưu shaft','Save shaft'),la:L('Áp dụng','Apply'),ld:L('Xóa','Delete'),refs:L('THAM CHIẾU HÃNG (CHƯA TÍCH HỢP BẢNG SPINE)','MANUFACTURER REFERENCES (CHARTS NOT INTEGRATED)')};Object.keys(labels).forEach(k=>$(k).textContent=labels[k]);
-var rows=[['use',L('Mục đích sử dụng','Intended use')],['bow',L('Loại cung','Bow')],['mode',L('Chế độ','Mode')],['draw',L('Lực kéo','Draw weight'),1,1,' lbs'],['length',L('Chiều dài','Length'),2,lFactor(),' '+state.lenUnit],['point',L('Đầu tên','Point'),2,mFactor(),' '+state.massUnit],['spine',L('Spine hiện tại','Current spine'),0,1,''],['target',L('Spine tham khảo','Estimated spine'),0,1,''],['woodSpine',L('Spine gỗ','Wood spine'),0,1,' #'],['mass',L('Trọng lượng','Mass'),2,mFactor(),' '+state.massUnit],['gpp','GPP',2,1,''],['foc','FOC',1,1,'%'],['fps',L('Tốc độ','Speed'),1,1,' fps'],['ke',L('Động năng','Energy'),1,1.35582,' J'],['momentum',L('Động lượng','Momentum'),3,1,' slug·ft/s']];
-function cell(o,r){if(!o)return '—';var n=o[r[0]];return typeof n==='string'?E(n):N(n)?((o.estimated&&['fps','ke','momentum'].includes(r[0]))?'~':'')+(n*r[3]).toFixed(r[2])+r[4]:'—';}
-$('ctable').innerHTML='<table><thead><tr><th>'+L('Chỉ số','Metric')+'</th><th>A</th><th>B</th><th>Δ B−A</th></tr></thead><tbody>'+rows.map(r=>{var a=ab.A&&ab.A[r[0]],b=ab.B&&ab.B[r[0]],d=N(a)&&N(b)?(b-a)*r[3]:null;return '<tr><td>'+r[1]+'</td><td>'+cell(ab.A,r)+'</td><td>'+cell(ab.B,r)+'</td><td>'+(d===null?'—':(d>0?'+':'')+d.toFixed(r[2]))+'</td></tr>';}).join('')+'</tbody></table>';
-$('editA').disabled=!(ab.A&&ab.A.setup);$('editB').disabled=!(ab.B&&ab.B.setup);var prev=$('ss').value;$('ss').innerHTML='<option value="">'+L('Chọn shaft','Select shaft')+'</option>'+lib.map((s,i)=>'<option value="'+i+'">'+E(s.name)+' · '+s.spine+' / '+s.gpi+' GPI</option>').join('');$('ss').value=prev;
-}
-function cap(k){if(!result){$('cs').textContent=L('Cấu hình không hợp lệ','Invalid setup');return;}ab[k]=Object.assign({},result,{setup:{use:state.use,values:Object.assign({},values),bow:state.bow,mode:state.mode,cam:cam,release:release,trad:Object.assign({},trad)}});var ok=write('arrownaut-ab22',ab);labRender();$('cs').textContent=L('Đã lưu ','Captured ')+k+(ok?'':L(' (phiên này)',' (session only)'));}
-function editArrow(k){var s=ab[k]&&ab[k].setup;if(!s)return;Object.assign(values,s.values);state.bow=s.bow;state.mode=s.mode;state.use=s.use||'indoor';cam=s.cam;release=s.release;if(s.trad)Object.assign(trad,s.trad);render();switchTab('Calc');}$('editA').onclick=()=>editArrow('A');$('editB').onclick=()=>editArrow('B');$('ca').onclick=()=>cap('A');$('cb').onclick=()=>cap('B');$('cc').onclick=()=>{ab={};write('arrownaut-ab22',ab);labRender();$('cs').textContent='';};
-$('ls').onclick=()=>{var name=$('sn').value.trim();if(!name||!result||state.mode==='simple'){$('lsmsg').textContent=L('Nhập tên và cấu hình Advanced hợp lệ.','Enter a name and valid Advanced setup.');return;}var s={name:name,spine:Number(values.sp),gpi:Number(values.gpi)},i=lib.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i<0)lib.push(s);else lib[i]=s;var ok=write('arrownaut-lib22',lib);labRender();$('lsmsg').textContent=ok?L('Đã lưu','Saved'):L('Chỉ lưu phiên này','Session only');};
-$('la').onclick=()=>{var v=$('ss').value;if(v===''||!lib[+v])return;values.sp=lib[+v].spine;values.gpi=lib[+v].gpi;state.mode='advanced';render();};
-$('ld').onclick=()=>{var v=$('ss').value;if(v===''||!lib[+v])return;lib.splice(+v,1);write('arrownaut-lib22',lib);$('ss').value='';labRender();};
+            <div class="actions">
+              <button id="copy" type="button" class="primary"></button><button id="ca" type="button"></button
+              ><button id="cb" type="button"></button>
+            </div>
+            <p id="cs" role="status"></p>
+            <textarea id="manualCopy" rows="6" readonly hidden></textarea>
+          </section>
+        </div>
+        <section class="panel lab">
+          <h2 id="lt"></h2>
+          <p id="lh"></p>
+          <div class="grid">
+            <div class="field"><label id="nl" for="sn"></label><input id="sn" maxlength="80" /></div>
+            <div class="field">
+              <label id="sl" for="ss"></label
+              ><select id="ss"></select>
+            </div>
+          </div>
+          <div class="actions"><button id="ls"></button><button id="la"></button><button id="ld"></button></div>
+          <p id="lsmsg"></p>
+          <h3 id="refs"></h3>
+          <p>
+            <a href="https://eastonarchery.com/" target="_blank" rel="noopener">Easton</a> ·
+            <a href="https://www.goldtip.com/" target="_blank" rel="noopener">Gold Tip</a> ·
+            <a href="https://www.victoryarchery.com/" target="_blank" rel="noopener">Victory</a>
+          </p>
+        </section>
+      </div>
+      <div id="pageCompare" role="tabpanel" aria-labelledby="tabCompare" hidden>
+        <section class="panel lab">
+          <h2 id="ct"></h2>
+          <p id="ch"></p>
+          <div class="actions"><button id="editA"></button><button id="editB"></button><button id="cc"></button></div>
+          <div tabindex="0" id="ctable"></div>
+          <p class="fine" id="compareNote"></p>
+        </section>
+      </div>
+      <div id="pageBare" role="tabpanel" aria-labelledby="tabBare" hidden>
+        <section class="panel barelab" id="barelab">
+          <h2>Barebow Lab</h2>
+          <p id="bbintro"></p>
+          <h3 id="profileTitle"></h3>
+          <div class="grid">
+            <div class="field"><label id="pnlabel" for="pn"></label><input id="pn" maxlength="80" /></div>
+            <div class="field">
+              <label id="pslabel" for="ps"></label
+              ><select id="ps"></select>
+            </div>
+          </div>
+          <div class="actions"><button id="pSave"></button><button id="pLoad"></button><button id="pDelete"></button></div>
+          <p id="pmsg" role="status"></p>
+          <div class="subtle" id="activeName"></div>
+          <fieldset id="records">
+            <h3 id="crawlTitle"></h3>
+            <p id="crawlHint"></p>
+            <div class="grid">
+              <div class="field">
+                <label id="distLabel" for="dist"></label><input id="dist" type="number" min="1" max="150" step="any" value="18" />
+              </div>
+              <div class="field">
+                <label id="crawlLabel" for="crawl"></label
+                ><input id="crawl" type="number" min="0" max="100" step="any" value="25" />
+              </div>
+            </div>
+            <div class="actions"><button id="crawlSave"></button><button id="pointSave"></button></div>
+            <div id="crawlTable"></div>
+            <div class="grid">
+              <div class="field">
+                <label id="queryLabel" for="queryDist"></label
+                ><input id="queryDist" type="number" min="1" max="150" step="any" value="25" />
+              </div>
+              <div class="metric"><small id="estimateLabel"></small><strong id="crawlResult">—</strong></div>
+            </div>
+            <p id="crawlMsg"></p>
+            <h3 id="tuneTitle"></h3>
+            <div class="grid">
+              <div class="field"><label id="dateLabel" for="td"></label><input id="td" type="date" /></div>
+              <div class="field"><label id="tillerLabel" for="tt"></label><input id="tt" type="number" step="any" /></div>
+              <div class="field"><label id="braceLabel" for="tb"></label><input id="tb" type="number" min="0" step="any" /></div>
+              <div class="field"><label id="plungerLabel" for="tp"></label><input id="tp" maxlength="100" /></div>
+            </div>
+            <label id="noteLabel" for="tn"></label><textarea id="tn" rows="3" maxlength="1000"></textarea
+            ><button id="tSave"></button>
+            <p id="tmsg"></p>
+            <div id="tlogs"></div>
+          </fieldset>
+        </section>
+      </div>
+      <details class="backup" id="backup">
+        <summary id="backupTitle"></summary>
+        <p id="backupHelp"></p>
+        <div class="actions">
+          <button id="exportData"></button><button id="importData"></button>
+          <input type="file" id="fileInput" accept=".json,application/json" hidden />
+          <button id="undoImport" hidden></button>
+        </div>
+        <p role="status" id="backupNotice"></p>
+      </details>
+      <details>
+        <summary id="method"></summary>
+        <p id="notes"></p>
+        <p id="focNotes"></p>
+        <a href="https://eastonarchery.com/foc-calculator/" target="_blank" rel="noopener">Easton · FOC Calculator ↗</a>
+        <p>
+          <a target="_blank" rel="noopener noreferrer" href="https://eastonarchery.com/">Easton</a> ·
+          <a target="_blank" rel="noopener noreferrer" href="https://www.goldtip.com/">Gold Tip</a> ·
+          <a target="_blank" rel="noopener noreferrer" href="https://www.victoryarchery.com/">Victory</a>
+        </p>
+      </details>
+      <footer id="disclaimer"></footer>
+    </div>
+    <script>
+(function () {
+  "use strict";
+  var $ = function (id) {
+    return document.getElementById(id);
+  };
+  var logoData =
+    "data:image/webp;base64,UklGRiYHAABXRUJQVlA4WAoAAAAQAAAARwAANQAAQUxQSGwGAAAB8IZt2zE3+/8dUQfR5FZsm7Vt27Zt27bNG2lqx7bbaQeNkzb2zOwvRtd1P3gdERNA/y11/hvoWXXfsMaAJV0zOw9Pu98MWOD4zDp19W0ruhGLbYJWPs6ubAVaa7+EbujAYYAXsPBhSuyRqTcqsZqY99yVB5R8vHlo85bD95JrgZzNNhoZB86/kyMN3xyi3zMBCNNnLOCuDOHLA41JrXnfw19Rue8PNbrzvgGo2edHv16QAQV2xPCvx2XN5wNIW8PR0ZCMVUX8IW8BoDlXAkA2ghjuloO/vIjR8UKc5Kggoq4xUHucGJ7bIFtK2hqYuwYEe1iQ8SmEmaoympOvQoFEI4Y2o2EEaczvsvV5ljA3OysrP/XxguNNr0yIiDMzG0BFGYDqQGJ2AzCLNA0+lS98OK+Lk42VpY1j4OTL0ZU4QTQkFgBeeRwHsISYnSLHfdKwx4uC2/0cOi67EZEnkYpTn6xpZz3zrGv7MAAoXaRH44G/dJnxr0KDrzqvv8Xb3budE0Pjs2R1thEA7jsTkbv8uzUxyokC3pBq/U3FJ53GxALy2J/qZIfdt5UBQM4YUuZmjSBmFwBYo8r2fUbnTuGA5FCgzkU1OaMm5kL5jhmpDiZmzUQABqhoL75mdaQFmQt+JaK1KmR3pr8BgBYhHhPLCwDIg5UGVG5yiASeGhERTatUkhy+2wzleJvSekd29OIAyPyJqFfdUg8RgPVEpLNTDqAl4Z9SqK5zuILF7Pi1AEBHIr8fh5ykiJmtOEXEvwoACrEUGi4ejOfsLINy9By3LLFJDHCOCiJI8AIMhlk3lJqxcg8Q7Rq/PK4e6TYVQCo9qmv/ARorVBVY5qADG3opSJsbGrGUtxfFtnlAs8tkVIJRmf8LzGVDUNS0sQzFOEfPZV4fAWzzboXWCiUMvYpjbNg1xd4DCq4hpDOGngUgigTTc07hLzYcZQ9TAVzJOM2r2T8NrG68hI9s2NaVNgKIf/hRV5Tk18TKtn+QqMOCzQ8oZ756a1TaEpDMyoZ0xLMQHAeVCWX7AuXYMbSZAYUa+a5avCCmdZbWQKEk/17ndh2oH95XpJ36+gQgzpgh80fAtV1KaD6wSdEQJsMGp8PVTCkAYDYzAZkon2J3X0V9CSCyGfwN0Z1c9wqZAc5txwJGepXjaYdlxdA0P+iPAzV4ECLocSKtXqvmyJEWHzGAiV4/a0+vz4aWBWbksFOK+Pk2BlZ9Vl58nfLle2lpkTDl2dHJLrwhXyEPZMC9FKLvQP373fUKDYp8ich42L2SmoQDg2z0iMiAx+cSkaDrvryKPe+b7bXTeQyg8tVidzKQNi55UqVKJrrc0YCITLpsefG5SBj/9MbRPXtP33mbLv0cuiBweEkRTzvOg/DDQ62IiDh5OORoP+m+BEDdnPl7p+mQSo59x3FLdh05cezwxll9vIKn3RTVyCqGaKfpUgVQEzbLzTx47pUkacKprsSo08VTq8cuLIJiDgt/Q2VT2vkpAVY2gUM6MMK177HoZo4MwA0WXqhSWZr0+MDiKQM6+rjaWlpY2rr6BvUetWj3lVe51VB7m4UFFZqob6mtKC0tLS0pk0iyo1/WQMOScSyQ/aqoOq3KP1zZs2zh7PEj+vbu13/01RSFCkXGFlti2WXqhfhyhSaAorWhvr6hsVkG1YrSDzs6cujfqGPebvKOm+/SpVWNCmjc9ONb3JODM9r/Tv9yfRMb15Aug0ePnTh5ysSxo3q3c7M0pP/HdUz1iAxNBQIO8UwFAj6RsZOrA0fXlIhjRGTI5ZkQ6RvpEJlwiHh8Ii6fKzAxFXC02V10gXRefc3Jy/Y9KMrN/TLWV5ifKYp0SBlIT8WWv2Z3vlF0gbomGtLYok88OnuVaN+t+XliUd4ULXwqlpd3ps/H3AN/zrrxwd0z/tKywt+N2sv8Lv3tXFw0dZawTfiHxiVdi3lGwh05y+lRKNH5cDOXyFAXgWY6oTXbi8P106RxyXX+Vyrj4uumrBISObcE+RXe+nt9RPIail0zs+XYV92N2BdXbnLnfRuD2+FEz2+QlgNqN6xY9WNs0smQbqVjrrwLaZtwuHt97LtskTm9lU9xbio2p8jNdL4117vk+PLF+dsnlKenlq0mCruujY0HEbnYu/xC5G5mY0tkZ0u+Q4b3syYy9+WSlzOR8x9k4Ov2qx8RWXqQXVCwExE52GjzfyVWUDgglAAAAHAGAJ0BKkgANgA+5WKmTikloyIs3fqpIByJaQAATs72M9vJe3ETNGpwh7iPICnsKG/BijewVC2liHFQAAD+7Nn//CA//gzf//AER/gPnlj/F4A3mWiHAXugfdk1sBCaDN+3QUOw+er8Adv8asCB9Edr7CmiTDSyuc0fE408DuxMe24DjQx9XXiX2NOXefpmRrgAAAA=";
+  var blackFavicon =
+    "data:image/svg+xml," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 72 54"><filter id="b"><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><image width="72" height="54" xlink:href="' +
+        logoData +
+        '" filter="url(#b)"/></svg>',
+    );
+  $("logo").src = logoData;
+  $("favicon").href = blackFavicon;
+  var state = { lang: "vi", theme: "dark", lenUnit: "in", massUnit: "gr", bow: "Barebow", mode: "simple", use: "indoor" };
+  var types = ["Barebow", "Olympic Recurve", "Traditional", "Compound"];
+  var definitions = [
+    ["dw", "Lực kéo thực tế / đỉnh (lbs)", "Actual / peak draw weight (lbs)", 42, 10, 100, 0.5, "lbs", "equipment"],
+    ["dl", "Chiều dài kéo", "Draw length", 30, 15, 35, 0.25, "length", "equipment"],
+    ["al", "Chiều dài tên", "Arrow length", 28.74, 15, 36, 0.01, "length", "equipment"],
+    ["sp", "Spine hiện tại", "Current shaft spine", 500, 150, 2000, 1, "spine", "equipment"],
+    ["cut", "Chiều dài riêng của thân tên (tùy chọn)", "Bare shaft length (optional)", "", 10, 36, 0.01, "length", "builder"],
+    ["gpi", "Trọng lượng thân tên (GPI)", "Shaft weight (GPI)", 7, 2, 25, 0.1, "gpi", "builder"],
+    ["pw", "Đầu tên", "Point weight", 110, 1, 400, 1, "weight", "builder"],
+    ["weighed", "Cả mũi tên đã cân (tùy chọn)", "Measured total mass (optional)", "", 1, 3000, 1, "weight", "builder"],
+    ["iw", "Insert / Outsert", "Insert / Outsert weight", 0, 0, 200, 1, "weight", "builder"],
+    ["nock", "Nock", "Nock weight", 8, 0, 100, 1, "weight", "builder"],
+    ["vanes", "Tổng trọng lượng vanes / feathers", "Total vanes / feathers weight", 12, 0, 120, 1, "weight", "builder"],
+    ["other", "Phụ kiện khác (collar, wrap...)", "Other components (collar, wrap...)", 0, 0, 200, 1, "weight", "builder"],
+    ["ibo", "Tốc độ IBO (fps)", "IBO speed (fps)", 340, 200, 400, 1, "fps", "compound"],
+    ["let", "Let-off (%)", "Let-off (%)", 80, 0, 95, 1, "pct", "compound"],
+    ["bh", "Brace height", "Brace height", 6.5, 4, 10, 0.1, "length", "compound"],
+    ["min", "GPP tối thiểu của hãng (tùy chọn)", "Manufacturer minimum GPP (optional)", "", 0, 30, 0.1, "gpp", "performance"],
+    [
+      "bal",
+      "Khoảng cách từ rãnh nock đến điểm tên cân bằng (tùy chọn)",
+      "Measured balance from nock groove (optional)",
+      "",
+      0,
+      40,
+      0.01,
+      "length",
+      "performance",
+    ],
+    ["fps", "Tốc độ đo thực tế (fps, tùy chọn)", "Measured speed (fps, optional)", "", 1, 450, 1, "fps", "performance"],
+  ];
+  var cam = "Medium",
+    release = "Mechanical";
+  var trad = {
+    type: "Longbow",
+    center: "Non-center cut",
+    release: "Mediterranean",
+    material: "Carbon",
+    support: "Shelf",
+    wood: "",
+  };
+  var values = {};
+  definitions.forEach(function (d) {
+    values[d[0]] = d[3];
+  });
+  var txt = {
+    title: ["Arrow Spine Calculator", "Arrow Spine Calculator"],
+    intro: [
+      "Nhập thông số cung và tên để tìm độ cứng thân tên (spine) phù hợp và tính các chỉ số hiệu suất. Kết quả là gợi ý, không phải bảng chọn tên chính thức.",
+      "Build your arrow, configure the bow, and estimate spine / performance. Results are advisory only.",
+    ],
+    setupTitle: ["Cấu hình thiết bị", "Equipment configuration"],
+    bowTitle: ["01 / LOẠI CUNG", "01 / BOW TYPE"],
+    equipmentTitle: ["02 / THÔNG SỐ CUNG & TÊN", "02 / BOW & ARROW"],
+    compoundTitle: ["THÔNG SỐ COMPOUND (THAM KHẢO)", "COMPOUND REFERENCE SETTINGS"],
+    builderTitle: ["03 / ARROW BUILDER", "03 / ARROW BUILDER"],
+    builderHint: [
+      "Nhập trọng lượng từng bộ phận của mũi tên để tính tổng trọng lượng và GPP (số grain trọng lượng tên trên mỗi pound lực kéo).",
+      "Enter each arrow component to calculate total arrow weight and GPP (grains of arrow weight per pound of draw weight).",
+    ],
+    performanceTitle: ["04 / HIỆU SUẤT & AN TOÀN", "04 / PERFORMANCE & SAFETY"],
+    resultTitle: ["SPINE THAM KHẢO", "ESTIMATED SPINE"],
+    heuristicLabel: ["ƯỚC LƯỢNG", "ESTIMATE"],
+    weightBreakdownTitle: ["PHÂN BỔ KHỐI LƯỢNG", "MASS BREAKDOWN"],
+    metricsTitle: ["CHỈ SỐ KỸ THUẬT", "TECHNICAL METRICS"],
+    reset: ["Đặt lại", "Reset"],
+    save: ["Lưu cấu hình", "Save setup"],
+    copy: ["Sao chép cấu hình", "Copy configuration"],
+    method: ["Cách tính và những điều cần lưu ý", "Method, limitations and references"],
+    disclaimer: [
+      "ARROWNAUT Archery Lab 3.2 · Không phải bảng spine chính thức. Luôn kiểm tra bảng hãng shaft, trọng lượng tên tối thiểu theo hãng cung và tuning thực tế trước khi bắn. Dữ liệu cấu hình được lưu trên trình duyệt của bạn.",
+      "ARROWNAUT Archery Lab 3.2 · Not an official spine chart. Verify shaft charts, bow manufacturer minimum arrow weight and real-world tuning before shooting. Setups are saved locally in your browser.",
+    ],
+    saved: ["Đã lưu trên trình duyệt", "Saved in your browser"],
+    restored: ["Đã khôi phục cấu hình đã lưu", "Previous setup restored"],
+    invalid: ["Thông số không hợp lệ. Kiểm tra các ô được đánh dấu.", "Invalid inputs. Check the highlighted fields."],
+    minimum: [
+      "Tên đang nhẹ hơn mức tối thiểu bạn đã nhập. Không sử dụng trước khi kiểm tra giới hạn an toàn của hãng cung.",
+      "GPP is below the manufacturer minimum you entered!",
+    ],
+    noMinimum: [
+      "Bạn chưa nhập giới hạn trọng lượng tên tối thiểu của hãng cung. Ứng dụng chưa thể kiểm tra tên có quá nhẹ hay không.",
+      "No manufacturer minimum GPP entered.",
+    ],
+    estimatedSpeed: [
+      "Tốc độ và năng lượng Compound là ước lượng, không phải số liệu đo.",
+      "Compound speed and energy are estimates, not measured values.",
+    ],
+    balance: ["Điểm cân bằng phải nằm trong chiều dài thân tên.", "Balance point must fall within the shaft length."],
+    stiff: ["Có xu hướng quá cứng", "Tends too stiff"],
+    weak: ["Có xu hướng quá mềm", "Tends too weak"],
+    within: ["Trong khoảng ước lượng", "Within estimated range"],
+    copied: ["Đã sao chép", "Copied"],
+    copyFail: ["Không thể sao chép tự động", "Unable to copy automatically"],
+  };
+  function T(k) {
+    return txt[k] ? txt[k][state.lang === "vi" ? 0 : 1] : k;
+  }
+  function lFactor() {
+    return state.lenUnit === "cm" ? 2.54 : 1;
+  }
+  function mFactor() {
+    return state.massUnit === "g" ? 0.06479891 : 1;
+  }
+  function unitType(d) {
+    return d[7] === "length" ? state.lenUnit : d[7] === "weight" ? state.massUnit : d[7];
+  }
+  function shown(d) {
+    var v = values[d[0]];
+    if (v === "" || v === null) return "";
+    return Number(
+      (v * (d[7] === "length" ? lFactor() : d[7] === "weight" ? mFactor() : 1)).toFixed(
+        d[7] === "length" ? 2 : d[7] === "weight" && state.massUnit === "g" ? 3 : 3,
+      ),
+    );
+  }
+  function L(a, b) {
+    return state.lang === "vi" ? a : b;
+  }
+  function E(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function N(n) {
+    return typeof n === "number" && Number.isFinite(n);
+  }
+  function useName(k) {
+    return (
+      {
+        indoor: L("Bắn bia trong nhà (18 m)", "Indoor Target (18 m)"),
+        outdoor: L("Bắn bia ngoài trời (đến 90–100 m)", "Outdoor Target (up to 90–100 m)"),
+        flight: L("Bắn xa (Flight Archery)", "Flight Archery"),
+      }[k] || ""
+    );
+  }
+  function renderUse() {
+    if (!["indoor", "outdoor", "flight"].includes(state.use)) state.use = "indoor";
+    $("useLabel").textContent = L("Mục đích sử dụng", "Intended Use");
+    $("intendedUse").innerHTML = ["indoor", "outdoor", "flight"]
+      .map((k) => '<option value="' + k + '">' + useName(k) + "</option>")
+      .join("");
+    $("intendedUse").value = state.use;
+    $("intendedUse").onchange = () => {
+      state.use = $("intendedUse").value;
+      calc();
+    };
+  }
+  const fields = [
+    ["type", "Loại cung", "Bow type", ["Longbow", "Traditional Recurve", "Horsebow", "Selfbow", "Hybrid Longbow"]],
+    ["center", "Center cut", "Center cut", ["Non-center cut", "Center cut", "Past center"]],
+    ["release", "Kiểu nhả dây", "Release type", ["Mediterranean", "Three-under", "Thumb release"]],
+    ["material", "Vật liệu thân tên", "Shaft material", ["Carbon", "Aluminum", "Wood", "Bamboo"]],
+    ["support", "Vị trí đặt tên", "Arrow support", ["Shelf", "Off the hand", "Arrow rest"]],
+  ];
+  function tradRender() {
+    $("tradTitle").textContent = L("THÔNG SỐ CUNG TRUYỀN THỐNG", "TRADITIONAL CONFIGURATION");
+    $("tradHint").textContent = L(
+      "Các thông số này giúp lưu cấu hình và chọn bảng spine phù hợp. Chưa dùng để hiệu chỉnh công thức spine.",
+      "These settings record your setup and help select a shaft chart. They do not modify the spine formula.",
+    );
+    $("tradFields").innerHTML = fields
+      .map(
+        (d) =>
+          '<div class="field"><label for="tr_' +
+          d[0] +
+          '">' +
+          L(d[1], d[2]) +
+          '</label><select id="tr_' +
+          d[0] +
+          '">' +
+          d[3].map((v) => "<option>" + v + "</option>").join("") +
+          "</select></div>",
+      )
+      .join("");
+    fields.forEach((d) => {
+      var e = $("tr_" + d[0]);
+      e.value = trad[d[0]];
+      e.onchange = () => {
+        trad[d[0]] = e.value;
+        calc();
+      };
+    });
+    $("woodLabel").textContent = L("Spine gỗ theo pound (#)", "Wood spine in pounds (#)");
+    $("woodHint").textContent = L(
+      "Nhập spine do nhà cung cấp đo. Không quy đổi trực tiếp sang spine carbon vì phương pháp đo khác nhau.",
+      "Enter supplier-measured pound spine. Do not directly convert to carbon spine because test methods differ.",
+    );
+    $("woodSpine").value = trad.wood;
+    $("woodSpine").oninput = () => {
+      trad.wood = $("woodSpine").value;
+      calc();
+    };
+  }
+  function tradUpdate() {
+    var on = state.bow === "Traditional",
+      wood = on && ["Wood", "Bamboo"].includes(trad.material);
+    $("tradWrap").hidden = !on;
+    $("woodWrap").hidden = !wood;
+    $("centerHint").textContent =
+      trad.center === "Non-center cut"
+        ? L(
+            "Tên nằm lệch tâm cung và thường cần uốn nhiều hơn khi rời dây.",
+            "Arrow sits outside the bow center and often needs more flex.",
+          )
+        : trad.center === "Center cut"
+          ? L("Riser được cắt tới tâm cung.", "Riser is cut to the bow center.")
+          : L(
+              "Riser được cắt qua tâm, giúp đặt tên gần tâm hơn.",
+              "Riser is cut past center, allowing closer arrow alignment.",
+            );
+  }
+  const defaults = snapshot();
+  const sizes = [
+    150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600,
+    1800, 2000,
+  ];
+  const units = (d) => (d[7] === "length" ? lFactor() : d[7] === "weight" ? mFactor() : 1);
+  const woodMode = (s) => s.state.bow === "Traditional" && ["Wood", "Bamboo"].includes(s.trad.material);
+  const round = (n, dp) => Math.round((n + Number.EPSILON) * 10 ** dp) / 10 ** dp;
+  const contains = (v, low, high) => N(v) && v >= low - 1e-8 && v <= high + 1e-8;
+  function snapshot() {
+    return { state: { ...state }, values: { ...values }, cam, release, trad: { ...trad } };
+  }
+  function apply(s, prefs = false) {
+    const { bow, mode, use } = s.state;
+    Object.assign(state, prefs ? s.state : { bow, mode, use });
+    values = { ...s.values };
+    trad = { ...s.trad };
+    cam = s.cam;
+    release = s.release;
+  }
+  function requiredField(d, s) {
+    const key = d[0],
+      group = d[8];
+    if (group === "compound") return s.state.bow === "Compound";
+    if (key === "sp") return !woodMode(s);
+    if (key === "weighed") return s.state.mode === "simple";
+    if (group === "builder") return s.state.mode === "advanced" || key === "pw";
+    return true;
+  }
+  function label(d) {
+    return L(d[1], d[2]) + (["length", "weight"].includes(d[7]) ? " (" + unitType(d) + ")" : "");
+  }
+  function buildFields() {
+    for (const id of ["equipment", "builder", "compound", "performance"]) $(id).replaceChildren();
+    for (const d of definitions) {
+      const [key, , , , lo, hi, , , group] = d;
+      const field = document.createElement("div");
+      field.className = "field";
+      field.innerHTML =
+        '<label for="' +
+        key +
+        '">' +
+        label(d) +
+        '</label><input id="' +
+        key +
+        '" type="number" inputmode="decimal" step="any" aria-describedby="' +
+        key +
+        'Error"><small class="error" id="' +
+        key +
+        'Error"></small>';
+      $(group).append(field);
+      const el = $(key);
+      el.value = shown(d);
+      el.min = round(lo * units(d), 8);
+      el.max = round(hi * units(d), 8);
+      el.oninput = () => {
+        values[key] = el.value === "" ? "" : el.valueAsNumber / units(d);
+        calc();
+      };
+    }
+    $("compound").insertAdjacentHTML(
+      "beforeend",
+      '<div class="field"><label for="cam">Cam profile</label><select id="cam"><option>Soft</option><option>Medium</option><option>Aggressive</option></select></div><div class="field"><label for="release">Release type</label><select id="release"><option>Mechanical</option><option>Finger</option></select></div>',
+    );
+    $("cam").value = cam;
+    $("release").value = release;
+    $("cam").onchange = () => {
+      cam = $("cam").value;
+      calc();
+    };
+    $("release").onchange = () => {
+      release = $("release").value;
+      calc();
+    };
+  }
+  function fieldErrors(s) {
+    const errors = {},
+      v = s.values;
+    for (const d of definitions) {
+      if (!requiredField(d, s)) continue;
+      const [key, , , initial, lo, hi] = d;
+      if (v[key] === "" && initial === "") continue;
+      if (!contains(v[key], lo, hi)) {
+        errors[key] = L("Nhập ", "Enter ") + round(lo * units(d), 4) + " – " + round(hi * units(d), 4);
+      }
+    }
+    if (v.bal !== "" && !errors.al && (v.bal <= 0 || v.bal > v.al + 1e-8)) errors.bal = T("balance");
+    if (s.state.mode === "advanced" && v.cut !== "" && !errors.al && v.cut > v.al + 1e-8)
+      errors.cut = L("Thân tên không thể dài hơn cả tên.", "The shaft cannot be longer than the arrow.");
+    if (s.state.mode === "simple" && v.weighed !== "" && v.weighed <= v.pw)
+      errors.weighed = L("Cả mũi tên phải nặng hơn đầu tên.", "Total mass must exceed point mass.");
+    if (woodMode(s) && (!contains(+s.trad.wood, 10, 150) || !Number.isInteger(+s.trad.wood)))
+      errors.woodSpine = L("Nhập số nguyên từ 10 đến 150 #.", "Enter a whole number from 10 to 150 #.");
+    return errors;
+  }
+  // One calculation for the results panel, saved comparisons and the clipboard.
+  // Internal units are inches and grains. Do not calculate from rounded display strings.
+  function compute(s) {
+    const { bow, mode, use } = s.state,
+      v = s.values,
+      simple = mode === "simple",
+      compound = bow === "Compound",
+      wood = woodMode(s);
+    const { dw, al: len, pw: point } = v,
+      cut = v.cut || len;
+    const front = point + (simple ? 0 : v.iw),
+      shaft = simple ? null : cut * v.gpi;
+    const mass = simple ? v.weighed || null : shaft + front + v.nock + v.vanes + v.other;
+    const gpp = mass ? mass / dw : null;
+    const k = bow === "Traditional" ? 1.05 : compound ? 0.85 * (340 / v.ibo) ** 0.7 : 1;
+    const theoretical = wood ? null : ((600 * 40) / dw) * (28 / len) ** 3 * (100 / front) ** 0.25 * k;
+    const supported = contains(theoretical, 150, 2000);
+    const nearest = supported
+      ? sizes.reduce((a, b) => (Math.abs(a - theoretical) <= Math.abs(b - theoretical) ? a : b))
+      : null;
+    const lo = supported ? Math.max(150, Math.ceil(theoretical * 0.9 - 1e-8)) : null;
+    const hi = supported ? Math.min(2000, Math.floor(theoretical * 1.1 + 1e-8)) : null;
+    const target = nearest !== null && nearest >= lo && nearest <= hi ? nearest : null;
+    const status = !supported ? null : v.sp < lo ? "stiff" : v.sp > hi ? "weak" : "within";
+    let fps = v.fps || null,
+      estimated = false;
+    if (!fps && compound && mass) {
+      const speed = v.ibo + 10 * (v.dl - 30) + (dw - 70) * 0.7 - (mass - 350) * 0.3;
+      if (contains(speed, 1, 450)) {
+        fps = speed;
+        estimated = true;
+      }
+    }
+    // A measured balance takes priority. Approximate component moments only for Advanced.
+    const approximate = v.bal === "" && !simple;
+    const balance = approximate
+      ? (shaft * (len - cut / 2) + front * len + v.vanes * 2 + (v.other * len) / 2) / mass
+      : v.bal || null;
+    const foc = N(balance) ? round((100 * (balance - len / 2)) / len, 1) : null;
+    const limits = use === "flight" ? null : [use === "outdoor" ? 10 : 7, 15];
+    const rating = !limits || !N(foc) ? null : foc < limits[0] ? "low" : foc > limits[1] ? "high" : "inRange";
+    return {
+      bow,
+      mode,
+      use,
+      draw: dw,
+      length: len,
+      point,
+      spine: wood ? null : v.sp,
+      woodSpine: wood ? Number(s.trad.wood) : null,
+      wood,
+      theoretical,
+      target,
+      lo,
+      hi,
+      status,
+      shaft,
+      front,
+      cut,
+      mass,
+      gpp,
+      foc,
+      approximate,
+      limits,
+      rating,
+      fps,
+      estimated,
+      ke: mass && fps ? (mass * fps * fps) / 450240 : null,
+      momentum: mass && fps ? (mass * fps) / 225218 : null,
+    };
+  }
+  function ratingLabel(r) {
+    if (!r || !N(r.foc)) return "—";
+    if (!r.limits) return L("Không xếp loại", "Unrated");
+    if (r.rating === "low") return L("FOC thấp", "Low FOC");
+    if (r.rating === "high") return L("FOC cao", "High FOC");
+    return L("Phù hợp", "Within range");
+  }
+  function focText(r) {
+    return N(r?.foc) ? (r.approximate ? "≈ " : "") + r.foc.toFixed(1) + "%" : "—";
+  }
+  function renderFoc(r) {
+    const el = $("focAssessment");
+    el.hidden = false;
+    const info = r.approximate
+      ? L(
+          "Ước tính theo linh kiện. Nhập điểm cân bằng đã đo để kiểm tra lại.",
+          "Component estimate. Enter the measured balance to check it.",
+        )
+      : L("Tính từ điểm cân bằng đã đo.", "Based on your measured balance.");
+    let bar = "",
+      desc = "";
+    if (r.limits) {
+      const [lo, hi] = r.limits;
+      const start = Math.min(-5, (r.foc ?? 0) - 2),
+        end = Math.max(25, (r.foc ?? 0) + 2);
+      const pct = (x) => (100 * (x - start)) / (end - start) + "%";
+      const g = pct(lo) + " " + pct(hi);
+      if (N(r.foc))
+        bar =
+          '<div class="strip" aria-hidden="true" style="background:linear-gradient(to right,#83aee1 0 ' +
+          pct(lo) +
+          ",#63c99c " +
+          g +
+          ",#ed995d " +
+          pct(hi) +
+          ' 100%)"><i class="marker" style="left:' +
+          pct(r.foc) +
+          '"></i></div>';
+      desc = useName(r.use) + " · " + lo + "–" + hi + "%";
+    } else
+      desc = L("Bắn xa có yêu cầu riêng. Không áp dụng khoảng FOC bắn bia.", "Target ranges do not apply to flight archery.");
+    const guidance = N(r.foc)
+      ? info
+      : L(
+          "Nhập điểm cân bằng ở mục 04 hoặc chọn Advanced để xem ước tính.",
+          "Enter the balance in section 04 or choose Advanced for an estimate.",
+        );
+    el.innerHTML =
+      '<div class="focHead"><strong>FOC · ' +
+      focText(r) +
+      '</strong><span class="' +
+      (r.rating === "inRange" ? "good" : r.rating ? "warn" : "") +
+      '">' +
+      (N(r.foc) ? ratingLabel(r) : "") +
+      "</span></div>" +
+      bar +
+      "<p>" +
+      desc +
+      "</p><p>" +
+      guidance +
+      "</p>";
+  }
 
+  function setBowButtons() {
+    $("bows").innerHTML = types
+      .map(function (b) {
+        return '<button type="button" data-bow="' + b + '">' + b + "</button>";
+      })
+      .join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-bow]"), function (el) {
+      el.addEventListener("click", function () {
+        state.bow = el.dataset.bow;
+        calc();
+      });
+    });
+  }
+  function toMass(n) {
+    return (n * mFactor()).toFixed(state.massUnit === "g" ? 2 : 1) + " " + state.massUnit;
+  }
+  function massRows(list) {
+    return list
+      .map(function (row) {
+        return '<div class="metric"><small>' + row[0] + "</small><strong>" + row[1] + "</strong></div>";
+      })
+      .join("");
+  }
+  let result = null;
+  function calc() {
+    const s = snapshot(),
+      simple = state.mode === "simple";
+    tradUpdate();
+    $("compoundWrap").hidden = state.bow !== "Compound";
+    document.querySelectorAll("[data-bow]").forEach((btn) => {
+      const selected = btn.dataset.bow === state.bow;
+      btn.classList.toggle("active", selected);
+      btn.setAttribute("aria-pressed", String(selected));
+    });
+    for (const mode of ["simple", "advanced"]) $(mode).setAttribute("aria-pressed", String(state.mode === mode));
+    const errors = fieldErrors(s);
+    for (const d of definitions) {
+      const el = $(d[0]),
+        on = requiredField(d, s);
+      el.parentElement.hidden = !on;
+      el.disabled = !on;
+      if (on && el.validity.badInput) errors[el.id] = T("invalid");
+      el.setAttribute("aria-invalid", String(!!errors[el.id]));
+      $(el.id + "Error").textContent = errors[el.id] || "";
+    }
+    $("woodSpine").disabled = !woodMode(s);
+    $("woodSpine").setAttribute("aria-invalid", String(!!errors.woodSpine));
+    $("woodHint").classList.toggle("danger", !!errors.woodSpine);
+    $("woodHint").textContent =
+      errors.woodSpine ||
+      L("Dùng số pound do nhà cung cấp ghi cho thân gỗ hoặc tre.", "Use the supplier’s pound rating for wood or bamboo.");
+    const valid = !Object.keys(errors).length;
+    result = valid ? compute(s) : null;
+    for (const id of ["save", "ca", "cb", "copy"]) $(id).disabled = !valid;
+    for (const id of [
+      "summary",
+      "masslegend",
+      "massbar",
+      "focAssessment",
+      "metrics",
+      "err",
+      "warning",
+      "range",
+      "status",
+      "basis",
+      "cs",
+      "savedNotice",
+    ])
+      $(id).replaceChildren();
+    for (const id of ["weightBreakdownTitle", "summary"]) $(id).hidden = !result?.mass;
+    for (const id of ["massbar", "masslegend"]) $(id).hidden = simple || !valid;
+    for (const id of ["marker", "spineScale"]) $(id).hidden = !result?.status;
+    $("chart").hidden = !valid || result.wood;
+    $("focAssessment").hidden = $("metricsTitle").hidden = !valid;
+    $("manualCopy").hidden = true;
+    $("manualCopy").value = "";
+    $("resultTitle").textContent = woodMode(s) ? L("SPINE GỖ / TRE", "WOOD / BAMBOO SPINE") : T("resultTitle");
+    $("heuristicLabel").textContent = woodMode(s) ? L("ĐÃ NHẬP", "ENTERED") : T("heuristicLabel");
+    $("spine").textContent = $("quickSpine").textContent = result?.wood ? result.woodSpine + "#" : result?.target || "—";
+    $("quickFoc").textContent = focText(result);
+    $("jump").setAttribute(
+      "aria-label",
+      valid
+        ? L("Xem kết quả", "View results") +
+            " · Spine " +
+            $("quickSpine").textContent +
+            " · FOC " +
+            focText(result) +
+            " · GPP " +
+            (result?.gpp?.toFixed(2) || "—")
+        : T("invalid"),
+    );
+    $("quickGpp").textContent = result?.gpp?.toFixed(2) || "—";
+    $("err").textContent = valid ? "" : T("invalid");
+    window.arrowReport = "";
+    if (!valid) {
+      $("status").textContent = T("invalid");
+      $("status").className = "danger";
+      return;
+    }
+    const r = result;
+    if (r.wood) {
+      $("range").textContent = L(
+        "Xem bảng spine theo pound của nhà cung cấp thân gỗ hoặc tre.",
+        "Check the supplier’s pound-spine chart for wood or bamboo.",
+      );
+    } else if (!r.status) {
+      $("range").textContent = L(
+        "Kết quả nằm ngoài dải 150–2000. Hãy tra bảng của hãng.",
+        "Outside the supported range of 150–2000. Check the manufacturer's chart.",
+      );
+    } else {
+      $("range").textContent =
+        L("Khoảng tham khảo ", "Reference range ") +
+        r.lo +
+        " – " +
+        r.hi +
+        (r.target ? "" : L(". Không có cỡ gần phù hợp trong danh sách.", ". No listed size in this range."));
+      const delta = values.sp - r.theoretical,
+        span = delta < 0 ? r.theoretical - r.lo : r.hi - r.theoretical;
+      const pos = 50 + (15 * delta) / Math.max(0.001, span);
+      $("marker").style.left = Math.min(99, Math.max(1, pos)) + "%";
+      $("status").textContent = L("Spine hiện tại ", "Current spine ") + values.sp + " · " + T(r.status);
+      $("status").className = r.status === "within" ? "good" : "warn";
+      $("basis").textContent =
+        r.draw +
+        " lb · " +
+        shown(definitions.find((d) => d[0] === "al")) +
+        " " +
+        state.lenUnit +
+        " · " +
+        toMass(r.front) +
+        " " +
+        L(simple ? "đầu tên" : "đầu + insert", simple ? "point" : "point + insert") +
+        " · " +
+        r.bow;
+    }
+    const totals = [],
+      metrics = [],
+      warnings = [];
+    if (r.mass) {
+      totals.push(
+        [simple ? L("Khối lượng đã cân", "Measured mass") : L("Tổng khối lượng", "Total arrow mass"), toMass(r.mass)],
+        ["GPP", r.gpp.toFixed(2)],
+      );
+      if (values.min !== "" && r.gpp < values.min) warnings.push(T("minimum"));
+      if (values.min === "") warnings.push(T("noMinimum"));
+    } else if (values.min !== "")
+      warnings.push(L("Cần khối lượng cả mũi tên để kiểm tra GPP.", "Total mass is required to check GPP."));
+    if (!simple) {
+      const segments = [
+        ["Shaft", r.shaft, "#8ca3bd"],
+        ["Point", r.point, "#ff9145"],
+        ["Insert", values.iw, "#d8ae75"],
+        ["Nock", values.nock, "#70aaf4"],
+        ["Vanes", values.vanes, "#69cc9e"],
+        [L("Khác", "Other"), values.other, "#b9a3dc"],
+      ].filter((x) => x[1]);
+      $("massbar").innerHTML = segments
+        .map(
+          ([name, n, color]) =>
+            '<span title="' +
+            name +
+            " · " +
+            toMass(n) +
+            '" style="width:' +
+            (100 * n) / r.mass +
+            "%;background:" +
+            color +
+            '"></span>',
+        )
+        .join("");
+      $("masslegend").innerHTML = segments
+        .map(
+          ([name, n, color]) =>
+            '<span><i style="background:' + color + '"></i>' + name + " " + Math.round((100 * n) / r.mass) + "%</span>",
+        )
+        .join("");
+      totals.push([L("Thân tên", "Shaft"), toMass(r.shaft)], [L("Đầu + insert", "Point + insert"), toMass(r.front)]);
+    }
+    if (r.status) metrics.push([L("Spine tính toán", "Calculated spine"), Math.round(r.theoretical)]);
+    if (!r.wood) metrics.push([L("Độ võng tĩnh", "Static deflection"), (r.spine * 0.0254).toFixed(2) + " mm"]);
+    metrics.push(
+      [L("Chiều dài tên", "Arrow length"), (r.length * lFactor()).toFixed(2) + " " + state.lenUnit],
+      [L("Khối lượng tối thiểu", "Minimum mass"), values.min !== "" ? toMass(values.min * r.draw) : "—"],
+    );
+    if (r.estimated) warnings.push(T("estimatedSpeed"));
+    const prefix = r.estimated ? "≈ " : "";
+    if (r.fps) metrics.push([L("Tốc độ", "Speed"), prefix + r.fps.toFixed(1) + " fps"]);
+    if (r.ke)
+      metrics.push(
+        [L("Động năng", "Energy"), prefix + r.ke.toFixed(1) + " ft·lbf / " + (r.ke * 1.35582).toFixed(1) + " J"],
+        [L("Động lượng", "Momentum"), prefix + r.momentum.toFixed(3) + " slug·ft/s"],
+      );
+    $("metrics").innerHTML = massRows(metrics);
+    $("summary").innerHTML = massRows(totals);
+    $("warning").textContent = warnings.join(" ");
+    renderFoc(r);
+    const report = ["ARROWNAUT ARCHERY LAB 3.2", r.bow + " · " + (simple ? "Simple" : "Advanced"), useName(r.use)];
+    if (state.bow === "Compound") report.push("Cam · " + cam + " / Release · " + release);
+    if (state.bow === "Traditional") report.push(fields.map((d) => trad[d[0]]).join(" · "));
+    for (const d of definitions) if (requiredField(d, s) && values[d[0]] !== "") report.push(label(d) + " · " + shown(d));
+    report.push(
+      $("resultTitle").textContent + " · " + $("spine").textContent,
+      $("range").textContent,
+      $("status").textContent,
+      ...[...totals, ...metrics].map((row) => row.join(" · ")),
+      "FOC · " + focText(r) + " · " + ratingLabel(r) + (r.limits ? " (" + r.limits.join("–") + "%)" : ""),
+    );
+    if (N(r.foc))
+      report.push(
+        r.approximate
+          ? L("FOC ước tính từ linh kiện", "Component-based FOC estimate")
+          : L("FOC từ điểm cân bằng đã đo", "FOC from measured balance"),
+      );
+    report.push(...warnings, T("disclaimer"));
+    window.arrowReport = report.filter(Boolean).join("\n");
+  }
 
-var profiles=read('arrownaut-profiles30',[]),activeProfile=read('arrownaut-active30',''),bare=read('arrownaut-bare30',{}); 
-function bucket(){var key=activeProfile?'profile:'+activeProfile:'default';if(!bare[key])bare[key]={points:[],logs:[]};return bare[key];}
-function persistBare(){return write('arrownaut-bare30',bare);}
-function bareRender(){
-var labels={bbintro:L('Mỗi bộ cung và tên có thể cần crawl khác nhau. Hãy lưu cấu hình thiết bị trước khi ghi lại các mốc crawl và kết quả tuning.','Different bows and arrows may need different crawl settings. Save your equipment profile before recording crawl marks and tuning results.'),profileTitle:L('01 / HỒ SƠ THIẾT BỊ','01 / EQUIPMENT PROFILES'),pnlabel:L('Tên cấu hình','Profile name'),pslabel:L('Cấu hình đã lưu','Saved profile'),pSave:L('Lưu cấu hình mới','Save profile'),pLoad:L('Áp dụng','Apply'),pDelete:L('Xóa profile','Delete profile'),crawlTitle:L('02 / STRING WALKING & POINT-ON','02 / STRING WALKING & POINT-ON'),crawlHint:L('Crawl là khoảng cách từ rãnh nock đến mép trên ngón trỏ hoặc tab khi đặt tay trên dây cung. Luôn đo từ cùng một vị trí. Ví dụ: nếu 18 m cần crawl 24 mm và 30 m cần 12 mm, ứng dụng sẽ ước tính 24 m cần 18 mm. Với khoảng cách ngoài các mốc đã lưu, hãy bắn thử và thêm mốc mới.','Crawl is the distance from the nock groove to the top of your index finger or tab on the string. Always use the same reference. For example, if 18 m needs 24 mm and 30 m needs 12 mm, the app estimates 18 mm at 24 m. For distances outside your saved marks, shoot and record a new mark.'),distLabel:L('Khoảng cách (m)','Distance (m)'),crawlLabel:L('Crawl (mm)','Crawl (mm)'),crawlSave:L('Lưu mốc','Save mark'),pointSave:L('Lưu point-on (ngắm đầu tên, crawl 0)','Save point-on (zero crawl)'),queryLabel:L('Khoảng cách cần tính (m)','Target distance (m)'),estimateLabel:L('Crawl tham khảo','Estimated crawl'),tuneTitle:L('03 / NHẬT KÝ TUNING','03 / TUNING LOG'),dateLabel:L('Ngày','Date'),tillerLabel:L('Tiller: khoảng cách dây–limb trên trừ dưới (mm)','Upper − lower tiller (mm)'),braceLabel:L('Brace height (mm)','Brace height (mm)'),plungerLabel:L('Plunger / độ cứng','Plunger / tension'),noteLabel:L('Kết quả bare shaft / ghi chú','Bare shaft results / notes'),tSave:L('Lưu nhật ký','Save log')};Object.keys(labels).forEach(k=>$(k).textContent=labels[k]);
-$('ps').innerHTML='<option value="">'+L('Chưa chọn profile','No profile selected')+'</option>'+profiles.map(p=>'<option value="'+E(p.name)+'">'+E(p.name)+'</option>').join('');$('ps').value=activeProfile;
-var b=bucket();$('crawlTable').innerHTML='<table><thead><tr><th>m</th><th>mm</th><th></th></tr></thead><tbody>'+b.points.map((p,i)=>'<tr><td>'+p.d+'</td><td>'+p.c+(p.c===0?' · Point-on':'')+'</td><td><button type="button" data-cdel="'+i+'">'+L('Xóa','Delete')+'</button></td></tr>').join('')+'</tbody></table>';document.querySelectorAll('[data-cdel]').forEach(e=>e.onclick=()=>{bucket().points.splice(+e.dataset.cdel,1);persistBare();bareRender();});
-$('tlogs').innerHTML=b.logs.map((t,i)=>'<div class="subtle" style="margin-top:8px"><strong>'+E(t.date)+'</strong><p>Tiller: '+E(t.tiller||'—')+' mm · Brace: '+E(t.brace||'—')+' mm · Plunger: '+E(t.plunger||'—')+'</p><p style="white-space:pre-wrap">'+E(t.note)+'</p><button type="button" data-tdel="'+i+'">'+L('Xóa','Delete')+'</button></div>').join('');document.querySelectorAll('[data-tdel]').forEach(e=>e.onclick=()=>{bucket().logs.splice(+e.dataset.tdel,1);persistBare();bareRender();});crawlEstimate();}
-function crawlEstimate(){var d=Number($('queryDist').value),p=bucket().points.slice().sort((a,b)=>a.d-b.d),v=null;var exact=p.find(x=>x.d===d);if(exact)v=exact.c;else for(var i=1;i<p.length;i++)if(d>p[i-1].d&&d<p[i].d){var a=p[i-1],b=p[i];v=a.c+(b.c-a.c)*(d-a.d)/(b.d-a.d);break;}$('crawlResult').textContent=v===null?'—':(exact?'':'~')+v.toFixed(1)+' mm';}
-function saveMark(zero){var d=Number($('dist').value),c=zero?0:Number($('crawl').value);if(!$('dist').value||(!zero&&!$('crawl').value)||!Number.isFinite(d)||d<1||d>150||!Number.isFinite(c)||c<0||c>100){$('crawlMsg').textContent=L('Kiểm tra khoảng cách và crawl.','Check distance and crawl.');return;}var p=bucket().points;if(zero)for(var j=p.length-1;j>=0;j--)if(p[j].c===0)p.splice(j,1);var i=p.findIndex(x=>x.d===d);if(i<0)p.push({d:d,c:c});else p[i]={d:d,c:c};p.sort((a,b)=>a.d-b.d);var ok=persistBare();bareRender();$('crawlMsg').textContent=ok?L('Đã lưu mốc','Mark saved'):L('Chỉ lưu phiên này','Session only');}
-$('crawlSave').onclick=()=>saveMark(false);$('pointSave').onclick=()=>saveMark(true);$('queryDist').oninput=crawlEstimate;
-$('pSave').onclick=()=>{var name=$('pn').value.trim();if(!name||!result){$('pmsg').textContent=L('Nhập tên và cấu hình hợp lệ.','Enter a name and valid setup.');return;}if(profiles.some(p=>p.name===name)){$('pmsg').textContent=L('Tên đã tồn tại. Hãy dùng tên mới.','Name exists. Use a new name.');return;}profiles.push({name:name,state:Object.assign({},state),values:Object.assign({},values),cam:cam,release:release,trad:Object.assign({},trad)});activeProfile=name;var ok=write('arrownaut-profiles30',profiles);write('arrownaut-active30',activeProfile);bareRender();$('pmsg').textContent=ok?L('Đã lưu profile','Profile saved'):L('Chỉ lưu phiên này','Session only');};
-$('pLoad').onclick=()=>{var p=profiles.find(x=>x.name===$('ps').value);if(!p)return;activeProfile=p.name;Object.assign(values,p.values);state.bow=p.state.bow;state.mode=p.state.mode;cam=p.cam;release=p.release;if(p.trad)Object.assign(trad,p.trad);write('arrownaut-active30',activeProfile);render();};
-$('pDelete').onclick=()=>{var name=$('ps').value;if(!name)return;if(!confirm(L('Xóa profile và dữ liệu tuning của profile này?','Delete this profile and its tuning data?')))return;profiles=profiles.filter(p=>p.name!==name);delete bare['profile:'+name];if(activeProfile===name)activeProfile='';write('arrownaut-profiles30',profiles);write('arrownaut-active30',activeProfile);persistBare();bareRender();};
-$('tSave').onclick=()=>{var date=$('td').value,tiller=$('tt').value,brace=$('tb').value,plunger=$('tp').value.trim(),note=$('tn').value.trim();if(!date||(!tiller&&!brace&&!plunger&&!note)||Number(brace)<0){$('tmsg').textContent=L('Nhập ngày và ít nhất một thông số hợp lệ.','Enter date and at least one valid setting.');return;}bucket().logs.unshift({date,tiller,brace,plunger,note});var ok=persistBare();bareRender();$('tmsg').textContent=ok?L('Đã lưu nhật ký','Log saved'):L('Chỉ lưu phiên này','Session only');};
-$('td').value=new Date().toLocaleDateString('en-CA');
+  function render() {
+    renderUse();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dataset.theme = state.theme;
+    $("vi").classList.toggle("active", state.lang === "vi");
+    $("en").classList.toggle("active", state.lang === "en");
+    $("lenUnit").value = state.lenUnit;
+    $("massUnit").value = state.massUnit;
+    $("themeBtn").textContent = state.theme === "dark" ? "☀︎" : "☾";
+    Object.keys(txt).forEach(function (k) {
+      if ($(k)) $(k).textContent = T(k);
+    });
+    $("favicon").href = blackFavicon;
+    $("simple").classList.toggle("active", state.mode === "simple");
+    $("advanced").classList.toggle("active", state.mode === "advanced");
+    $("builderHint").textContent =
+      state.mode === "simple"
+        ? L(
+            "Nhập trọng lượng đầu tên. Nếu đã cân cả mũi tên, nhập thêm kết quả để xem GPP. Chọn Advanced để tính theo từng bộ phận.",
+            "Enter the point weight. If you weighed the assembled arrow, enter its mass for GPP. Choose Advanced for separate components.",
+          )
+        : L(
+            "Đo riêng phần thân để tính khối lượng theo GPI. Nếu bỏ trống, ứng dụng tạm dùng chiều dài tên. GPI là số grain trên mỗi inch thân tên.",
+            "Measure the bare shaft for mass calculations. If left blank, arrow length is used. GPI means grains per inch of shaft.",
+          );
+    setBowButtons();
+    buildFields();
+    tradRender();
+    calc();
+    labRender();
+    bareRender();
+    updatePrefs();
+  }
+  $("simple").onclick = function () {
+    state.mode = "simple";
+    render();
+  };
+  $("advanced").onclick = function () {
+    state.mode = "advanced";
+    render();
+  };
+  $("vi").onclick = function () {
+    state.lang = "vi";
+    render();
+  };
+  $("en").onclick = function () {
+    state.lang = "en";
+    render();
+  };
+  $("lenUnit").onchange = function () {
+    state.lenUnit = this.value;
+    render();
+  };
+  $("massUnit").onchange = function () {
+    state.massUnit = this.value;
+    render();
+  };
+  $("themeBtn").onclick = function () {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    render();
+  };
+  function labRender() {
+    var labels = {
+      ct: L("So sánh tên A/B", "Arrow comparison A/B"),
+      ch: L(
+        "Trong Calculator, lưu bộ tên thứ nhất vào A, thay đổi thông số rồi lưu bộ thứ hai vào B. Bảng bên dưới cho biết hai bộ tên khác nhau thế nào. Chọn Chỉnh sửa A/B để mở lại cấu hình.",
+        "In Calculator, save your first arrow as A, change the inputs and save the second as B. The table shows their differences. Select Edit A/B to reopen a setup.",
+      ),
+      ca: L("Lưu vào A", "Save as A"),
+      cb: L("Lưu vào B", "Save as B"),
+      editA: L("Chỉnh sửa A", "Edit Arrow A"),
+      editB: L("Chỉnh sửa B", "Edit Arrow B"),
+      cc: L("Xóa so sánh", "Clear comparison"),
+      lt: L("Thư viện shaft cá nhân", "Personal shaft library"),
+      lh: L(
+        "Đặt tên mẫu thân tên rồi lưu spine và GPI (trọng lượng mỗi inch thân tên) để lần sau không cần nhập lại. Thông số do bạn cung cấp, chưa được hãng xác nhận.",
+        "Save a shaft name, spine and GPI (grains per inch) to reuse later. These are your entries, not verified manufacturer data.",
+      ),
+      nl: L("Tên shaft", "Shaft name"),
+      sl: L("Shaft đã lưu", "Saved shaft"),
+      ls: L("Lưu shaft", "Save shaft"),
+      la: L("Áp dụng", "Apply"),
+      ld: L("Xóa", "Delete"),
+      refs: L("THAM CHIẾU HÃNG (CHƯA TÍCH HỢP BẢNG SPINE)", "MANUFACTURER REFERENCES (CHARTS NOT INTEGRATED)"),
+    };
+    Object.keys(labels).forEach((k) => ($(k).textContent = labels[k]));
+    var rows = [
+      ["use", L("Mục đích sử dụng", "Intended use")],
+      ["bow", L("Loại cung", "Bow")],
+      ["mode", L("Chế độ", "Mode")],
+      ["draw", L("Lực kéo", "Draw weight"), 1, 1, " lbs"],
+      ["length", L("Chiều dài", "Length"), 2, lFactor(), " " + state.lenUnit],
+      ["point", L("Đầu tên", "Point"), 2, mFactor(), " " + state.massUnit],
+      ["spine", L("Spine hiện tại", "Current spine"), 0, 1, ""],
+      ["target", L("Spine tham khảo", "Estimated spine"), 0, 1, ""],
+      ["woodSpine", L("Spine gỗ", "Wood spine"), 0, 1, " #"],
+      ["mass", L("Trọng lượng", "Mass"), 2, mFactor(), " " + state.massUnit],
+      ["gpp", "GPP", 2, 1, ""],
+      ["foc", "FOC", 1, 1, "%"],
+      ["fps", L("Tốc độ", "Speed"), 1, 1, " fps"],
+      ["ke", L("Động năng", "Energy"), 1, 1.35582, " J"],
+      ["momentum", L("Động lượng", "Momentum"), 3, 1, " slug·ft/s"],
+    ];
+    const { ab, lib } = db;
+    const data = (key) => (ab[key] && !Object.keys(fieldErrors(ab[key])).length ? compute(ab[key]) : null);
+    const a = data("A"),
+      b = data("B");
+    rows.splice(rows.findIndex((r) => r[0] === "foc") + 1, 0, ["rating", L("Đánh giá FOC", "FOC assessment")]);
+    function cell(o, r) {
+      if (!o) return "—";
+      const k = r[0],
+        n = o[k];
+      if (k === "use") return useName(n);
+      if (k === "rating") return ratingLabel(o);
+      if (k === "foc") return focText(o);
+      if (k === "mode") return n === "simple" ? "Simple" : "Advanced";
+      if (typeof n === "string") return E(n);
+      if (!N(n)) return "—";
+      return (o.estimated && ["fps", "ke", "momentum"].includes(k) ? "≈ " : "") + (n * r[3]).toFixed(r[2]) + r[4];
+    }
+    const body = rows
+      .filter((r) => r[0] !== "woodSpine" || a?.wood || b?.wood)
+      .map((r) => {
+        const [key, title, dp, factor, unit] = r;
+        const x = a?.[key],
+          y = b?.[key],
+          delta = N(x) && N(y) ? round((y - x) * factor, dp) : null;
+        const diff = N(delta)
+          ? (delta > 0 ? "+" : "") + delta.toFixed(dp) + (key === "foc" ? L(" điểm %", " pp") : unit)
+          : "—";
+        return "<tr><td>" + title + "</td><td>" + cell(a, r) + "</td><td>" + cell(b, r) + "</td><td>" + diff + "</td></tr>";
+      })
+      .join("");
+    $("ctable").innerHTML =
+      "<table><thead><tr><th>" +
+      L("Chỉ số", "Metric") +
+      "</th><th>A</th><th>B</th><th>Δ B−A</th></tr></thead><tbody>" +
+      body +
+      "</tbody></table>";
+    $("compareNote").textContent =
+      ((ab.A && !a) || (ab.B && !b)
+        ? L("Mở lại cấu hình cũ để sửa các ô được đánh dấu. ", "Reopen the old setup to correct highlighted inputs. ")
+        : "") +
+      L(
+        "≈ là số ước tính. Chênh lệch FOC tính theo điểm phần trăm.",
+        "≈ indicates an estimate. FOC differences are in percentage points.",
+      );
+    for (const k of ["A", "B"]) $("edit" + k).disabled = !ab[k];
+    $("cc").disabled = !ab.A && !ab.B;
+    const prev = $("ss").value;
+    $("ss").replaceChildren(new Option(L("Chọn shaft", "Select shaft"), ""));
+    lib.forEach((shaft, i) =>
+      $("ss").add(
+        new Option(
+          shaft.name + " · " + shaft.spine + (shaft.material ? "# " + shaft.material : "") + " / " + shaft.gpi + " GPI",
+          i,
+        ),
+      ),
+    );
+    $("ss").value = lib[prev] ? prev : "";
+  }
+  function capture(key) {
+    if (!result) return;
+    db.ab[key] = snapshot();
+    persist();
+    labRender();
+    $("cs").textContent = L("Đã ghi vào ", "Captured ") + key + sessionNote();
+  }
+  function editArrow(key) {
+    if (!db.ab[key]) return;
+    apply(db.ab[key]);
+    db.active = "";
+    persist();
+    render();
+    switchTab("Calc");
+  }
+  for (const key of ["A", "B"]) {
+    $("c" + key.toLowerCase()).onclick = () => capture(key);
+    $("edit" + key).onclick = () => editArrow(key);
+  }
+  $("cc").onclick = () => {
+    if (!confirm(L("Xóa cả hai cấu hình A và B?", "Clear both comparison slots?"))) return;
+    db.ab = {};
+    persist();
+    labRender();
+    $("cs").textContent = "";
+  };
+  $("ls").onclick = () => {
+    const name = $("sn").value.trim();
+    if (!name || !result || state.mode === "simple") {
+      $("lsmsg").textContent = L("Nhập tên và thông số hợp lệ trong Advanced.", "Enter a name and valid Advanced setup.");
+      return;
+    }
+    const item = {
+      name,
+      gpi: values.gpi,
+      spine: result.wood ? result.woodSpine : values.sp,
+      material: result.wood ? trad.material : "",
+    };
+    let i = db.lib.findIndex((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (i < 0) i = db.lib.length;
+    else if (!confirm(L("Cập nhật shaft ", "Update shaft ") + name + "?")) return;
+    db.lib[i] = item;
+    persist();
+    labRender();
+    $("ss").value = String(i);
+    $("lsmsg").textContent = L("Đã lưu shaft", "Shaft saved") + sessionNote();
+  };
+  $("la").onclick = () => {
+    const shaft = db.lib[$("ss").value];
+    if (!shaft) return;
+    if (shaft.material) {
+      state.bow = "Traditional";
+      trad.material = shaft.material;
+      trad.wood = String(shaft.spine);
+    } else {
+      if (woodMode(snapshot())) trad.material = "Carbon";
+      values.sp = shaft.spine;
+    }
+    values.gpi = shaft.gpi;
+    state.mode = "advanced";
+    render();
+    $("lsmsg").textContent = L("Đã áp dụng ", "Applied ") + shaft.name;
+  };
+  $("ld").onclick = () => {
+    const i = $("ss").value;
+    if (!db.lib[i] || !confirm(L("Xóa shaft ", "Delete shaft ") + db.lib[i].name + "?")) return;
+    db.lib.splice(+i, 1);
+    persist();
+    $("ss").value = "";
+    labRender();
+    $("lsmsg").textContent = "";
+  };
+  function bucket() {
+    const key = db.active ? "profile:" + db.active : "default";
+    return (db.bare[key] ??= { points: [], logs: [] });
+  }
 
-function switchTab(name){['Calc','Compare','Bare'].forEach(function(k){var active=k===name;$('page'+k).hidden=!active;$('tab'+k).setAttribute('aria-selected',String(active));});}['Calc','Compare','Bare'].forEach(function(k){$('tab'+k).onclick=function(){switchTab(k);};});switchTab('Calc');
+  function bareRender() {
+    var labels = {
+      bbintro: L(
+        "Mỗi bộ cung và tên có thể cần crawl khác nhau. Hãy lưu cấu hình thiết bị trước khi ghi lại các mốc crawl và kết quả tuning.",
+        "Different bows and arrows may need different crawl settings. Save your equipment profile before recording crawl marks and tuning results.",
+      ),
+      profileTitle: L("01 / HỒ SƠ THIẾT BỊ", "01 / EQUIPMENT PROFILES"),
+      pnlabel: L("Tên cấu hình", "Profile name"),
+      pslabel: L("Cấu hình đã lưu", "Saved profile"),
+      pSave: L("Lưu cấu hình mới", "Save profile"),
+      pLoad: L("Áp dụng", "Apply"),
+      pDelete: L("Xóa profile", "Delete profile"),
+      crawlTitle: L("02 / STRING WALKING & POINT-ON", "02 / STRING WALKING & POINT-ON"),
+      crawlHint: L(
+        "Crawl là khoảng cách từ rãnh nock đến mép trên ngón trỏ hoặc tab khi đặt tay trên dây cung. Luôn đo từ cùng một vị trí. Ví dụ: nếu 18 m cần crawl 24 mm và 30 m cần 12 mm, ứng dụng sẽ ước tính 24 m cần 18 mm. Với khoảng cách ngoài các mốc đã lưu, hãy bắn thử và thêm mốc mới.",
+        "Crawl is the distance from the nock groove to the top of your index finger or tab on the string. Always use the same reference. For example, if 18 m needs 24 mm and 30 m needs 12 mm, the app estimates 18 mm at 24 m. For distances outside your saved marks, shoot and record a new mark.",
+      ),
+      distLabel: L("Khoảng cách (m)", "Distance (m)"),
+      crawlLabel: L("Crawl (mm)", "Crawl (mm)"),
+      crawlSave: L("Lưu mốc", "Save mark"),
+      pointSave: L("Lưu point-on (ngắm đầu tên, crawl 0)", "Save point-on (zero crawl)"),
+      queryLabel: L("Khoảng cách cần tính (m)", "Target distance (m)"),
+      estimateLabel: L("Crawl tham khảo", "Estimated crawl"),
+      tuneTitle: L("03 / NHẬT KÝ TUNING", "03 / TUNING LOG"),
+      dateLabel: L("Ngày", "Date"),
+      tillerLabel: L("Tiller: khoảng cách dây–limb trên trừ dưới (mm)", "Upper − lower tiller (mm)"),
+      braceLabel: L("Brace height (mm)", "Brace height (mm)"),
+      plungerLabel: L("Plunger / độ cứng", "Plunger / tension"),
+      noteLabel: L("Kết quả bare shaft / ghi chú", "Bare shaft results / notes"),
+      tSave: L("Lưu nhật ký", "Save log"),
+    };
+    Object.keys(labels).forEach((k) => ($(k).textContent = labels[k]));
+    $("ps").replaceChildren(new Option(L("Sổ chung", "General log"), ""));
+    for (const p of db.profiles) $("ps").add(new Option(p.name, p.name));
+    $("ps").value = db.active;
+    profileStatus();
+    var b = bucket();
+    $("crawlTable").innerHTML =
+      "<table><thead><tr><th>m</th><th>mm</th><th></th></tr></thead><tbody>" +
+      b.points
+        .map(
+          (p, i) =>
+            "<tr><td>" +
+            p.d +
+            "</td><td>" +
+            p.c +
+            (p.c === 0 ? " · Point-on" : "") +
+            '</td><td><button type="button" data-cdel="' +
+            i +
+            '">' +
+            L("Xóa", "Delete") +
+            "</button></td></tr>",
+        )
+        .join("") +
+      "</tbody></table>";
+    document.querySelectorAll("[data-cdel]").forEach(
+      (e) =>
+        (e.onclick = () => {
+          if (!confirm(L("Xóa mốc này?", "Delete this mark?"))) return;
+          bucket().points.splice(+e.dataset.cdel, 1);
+          persist();
+          bareRender();
+        }),
+    );
+    $("tlogs").innerHTML = b.logs
+      .map(
+        (t, i) =>
+          '<div class="subtle" style="margin-top:8px"><strong>' +
+          E(t.date) +
+          "</strong><p>Tiller: " +
+          E(t.tiller || "—") +
+          " mm · Brace: " +
+          E(t.brace || "—") +
+          " mm · Plunger: " +
+          E(t.plunger || "—") +
+          '</p><p style="white-space:pre-wrap">' +
+          E(t.note) +
+          '</p><button type="button" data-tdel="' +
+          i +
+          '">' +
+          L("Xóa", "Delete") +
+          "</button></div>",
+      )
+      .join("");
+    document.querySelectorAll("[data-tdel]").forEach(
+      (e) =>
+        (e.onclick = () => {
+          if (!confirm(L("Xóa nhật ký này?", "Delete this log entry?"))) return;
+          bucket().logs.splice(+e.dataset.tdel, 1);
+          persist();
+          bareRender();
+        }),
+    );
+    crawlEstimate();
+  }
+  function crawlEstimate() {
+    var d = Number($("queryDist").value),
+      p = bucket()
+        .points.slice()
+        .sort((a, b) => a.d - b.d),
+      v = null;
+    var exact = p.find((x) => x.d === d);
+    if (exact) v = exact.c;
+    else
+      for (var i = 1; i < p.length; i++)
+        if (d > p[i - 1].d && d < p[i].d) {
+          var a = p[i - 1],
+            b = p[i];
+          v = a.c + ((b.c - a.c) * (d - a.d)) / (b.d - a.d);
+          break;
+        }
+    $("crawlResult").textContent = v === null ? "—" : (exact ? "" : "~") + v.toFixed(1) + " mm";
+  }
+  function profileStatus() {
+    const pending = $("ps").value !== db.active;
+    const profile = db.profiles.find((p) => p.name === db.active);
+    const current = profile?.setup;
+    const diff =
+      current &&
+      (["bow", "mode", "use"].some((k) => state[k] !== current.state[k]) ||
+        definitions.some((d) => requiredField(d, current) && values[d[0]] !== current.values[d[0]]) ||
+        (state.bow === "Traditional" && JSON.stringify(trad) !== JSON.stringify(current.trad)) ||
+        (state.bow === "Compound" && (cam !== current.cam || release !== current.release)));
+    $("records").disabled = !!(pending || diff);
+    $("pDelete").disabled = !$("ps").value;
+    $("activeName").textContent =
+      L("Đang ghi vào ", "Recording in ") +
+      (db.active || L("sổ chung", "general log")) +
+      (pending
+        ? L(". Nhấn Áp dụng để chuyển sổ.", ". Select Apply to switch logs.")
+        : diff
+          ? L(
+              ". Thông số trong Calculator đã thay đổi. Nhấn Áp dụng để mở lại hồ sơ hoặc lưu hồ sơ mới.",
+              ". Calculator settings have changed. Apply this profile again or save a new profile.",
+            )
+          : "");
+  }
+  $("ps").onchange = () => {
+    $("pmsg").textContent = "";
+    profileStatus();
+  };
+  function clearLogForm() {
+    const today = new Date();
+    $("td").value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    for (const id of ["tt", "tb", "tp", "tn"]) $(id).value = "";
+    $("crawlMsg").textContent = $("tmsg").textContent = "";
+  }
+  function saveMark(zero) {
+    if ($("records").disabled) return;
+    const d = $("dist").valueAsNumber,
+      c = zero ? 0 : $("crawl").valueAsNumber;
+    if (!contains(d, 1, 150) || !contains(c, 0, 100)) {
+      $("crawlMsg").textContent = L("Nhập khoảng cách 1–150 m và crawl 0–100 mm.", "Enter 1–150 m and 0–100 mm of crawl.");
+      return;
+    }
+    const b = bucket(),
+      conflicts = b.points.filter((p) => p.d === d || (p.c === 0 && c === 0));
+    if (
+      conflicts.some((p) => p.d !== d || p.c !== c) &&
+      !confirm(L("Thay mốc đã có ở ", "Replace existing mark at ") + conflicts.map((p) => p.d + " m").join(", ") + "?")
+    )
+      return;
+    b.points = b.points.filter((p) => !conflicts.includes(p));
+    b.points.push({ d, c });
+    b.points.sort((a, b) => a.d - b.d);
+    persist();
+    bareRender();
+    $("crawlMsg").textContent = L("Đã lưu mốc", "Mark saved") + sessionNote();
+  }
+  $("crawlSave").onclick = () => saveMark(false);
+  $("pointSave").onclick = () => saveMark(true);
+  $("queryDist").oninput = crawlEstimate;
+  $("pSave").onclick = () => {
+    const name = $("pn").value.trim();
+    if (!name || !result) {
+      $("pmsg").textContent = L(
+        "Nhập tên và kiểm tra thông số trong Calculator.",
+        "Enter a name and check Calculator inputs.",
+      );
+      return;
+    }
+    if (db.profiles.some((p) => p.name === name)) {
+      $("pmsg").textContent = L("Tên đã tồn tại. Hãy dùng tên mới.", "Name exists. Use a new name.");
+      return;
+    }
+    db.profiles.push({ name, setup: snapshot() });
+    db.active = name;
+    persist();
+    $("pn").value = "";
+    clearLogForm();
+    bareRender();
+    $("pmsg").textContent = L("Đã lưu hồ sơ ", "Saved profile ") + name + sessionNote();
+  };
+  $("pLoad").onclick = () => {
+    const name = $("ps").value;
+    const p = db.profiles.find((x) => x.name === name);
+    if (p) apply(p.setup);
+    db.active = name;
+    persist();
+    clearLogForm();
+    render();
+    $("pmsg").textContent =
+      (p ? L("Đã áp dụng ", "Applied ") + name : L("Đã mở sổ chung", "General log selected")) + sessionNote();
+  };
+  $("pDelete").onclick = () => {
+    const name = $("ps").value;
+    if (
+      !name ||
+      !confirm(L("Xóa hồ sơ, mốc crawl và nhật ký của ", "Delete profile, crawl marks and logs for ") + name + "?")
+    )
+      return;
+    db.profiles = db.profiles.filter((p) => p.name !== name);
+    delete db.bare["profile:" + name];
+    if (db.active === name) {
+      db.active = "";
+      clearLogForm();
+    }
+    persist();
+    bareRender();
+    $("pmsg").textContent = L("Đã xóa ", "Deleted ") + name + sessionNote();
+  };
+  $("tSave").onclick = () => {
+    if ($("records").disabled) return;
+    const date = $("td").value,
+      tiller = $("tt").value,
+      brace = $("tb").value,
+      plunger = $("tp").value.trim(),
+      note = $("tn").value.trim();
+    if (!date || (!tiller && !brace && !plunger && !note) || !$("tt").validity.valid || !$("tb").validity.valid) {
+      $("tmsg").textContent = L("Nhập ngày và ít nhất một thông số hợp lệ.", "Enter a date and at least one valid setting.");
+      return;
+    }
+    bucket().logs.unshift({ date, tiller, brace, plunger, note });
+    persist();
+    for (const id of ["tt", "tb", "tp", "tn"]) $(id).value = "";
+    bareRender();
+    $("tmsg").textContent = L("Đã lưu nhật ký", "Log saved") + sessionNote();
+  };
 
-function useName(k){return ({indoor:L('Bắn bia trong nhà (18 m)','Indoor Target (18 m)'),outdoor:L('Bắn bia ngoài trời (đến 90–100 m)','Outdoor Target (up to 90–100 m)'),flight:L('Bắn xa (Flight Archery)','Flight Archery')})[k]||'';}
-function renderUse(){if(!['indoor','outdoor','flight'].includes(state.use))state.use='indoor';$('useLabel').textContent=L('Mục đích sử dụng','Intended Use');$('intendedUse').innerHTML=['indoor','outdoor','flight'].map(k=>'<option value="'+k+'">'+useName(k)+'</option>').join('');$('intendedUse').value=state.use;$('intendedUse').onchange=()=>{state.use=$('intendedUse').value;calc();};}
-function renderFoc(foc){var e=$('focAssessment');e.hidden=false;if(!Number.isFinite(foc)){e.innerHTML='<strong>FOC</strong><p>'+L('Nhập điểm cân bằng đo thực tế để đánh giá FOC.','Enter your measured balance point to assess FOC.')+'</p>';return;}if(state.use==='flight'){e.innerHTML='<strong>FOC · '+foc.toFixed(1)+'%</strong><p>'+L('Flight Archery có yêu cầu riêng; không áp dụng khoảng FOC bắn bia.','Flight archery has distinct requirements; target FOC ranges do not apply.')+'</p>';return;}var lo=state.use==='outdoor'?10:7,hi=15,ok=foc>=lo&&foc<=hi,status=ok?L('Phù hợp','Within reference range'):foc<lo?L('FOC thấp','Low FOC'):L('FOC cao','High FOC'),min=Math.min(-5,Math.floor(foc/5)*5),max=Math.max(25,Math.ceil(foc/5)*5),pct=n=>100*(n-min)/(max-min);e.innerHTML='<strong>FOC · '+foc.toFixed(1)+'%</strong> <span class="'+(ok?'good':'warn')+'">'+status+'</span><div style="position:relative;height:12px;margin:18px 0 8px;border-radius:5px;background:linear-gradient(to right,#c99b48 0% '+pct(lo)+'%,#36a36e '+pct(lo)+'% '+pct(hi)+'%,#c99b48 '+pct(hi)+'% 100%)"><span style="position:absolute;left:'+pct(foc)+'%;top:-9px;transform:translateX(-50%);color:currentColor">▼</span></div><p>'+L('Khoảng tham khảo: ','Reference range: ')+lo+'–'+hi+'%. '+(ok?L('FOC nằm trong khoảng tham khảo cho mục đích đã chọn.','FOC is within the reference range for this use.'):L('FOC nằm ngoài khoảng tham khảo. Kiểm tra kết quả tuning và đường bay thực tế.','FOC is outside the reference range. Check actual tuning and flight.'))+'</p>';}
-function tradRender(){var fields=[['type','Loại cung','Bow type',['Longbow','Traditional Recurve','Horsebow','Selfbow','Hybrid Longbow']],['center','Center cut','Center cut',['Non-center cut','Center cut','Past center']],['release','Kiểu nhả dây','Release type',['Mediterranean','Three-under','Thumb release']],['material','Vật liệu thân tên','Shaft material',['Carbon','Aluminum','Wood','Bamboo']],['support','Vị trí đặt tên','Arrow support',['Shelf','Off the hand','Arrow rest']]];$('tradTitle').textContent='TRADITIONAL CONFIGURATION';$('tradHint').textContent=L('Các thông số này giúp lưu cấu hình và chọn bảng spine phù hợp. Chưa dùng để hiệu chỉnh công thức spine.','These settings record your setup and help select a shaft chart. They do not modify the spine formula.');$('tradFields').innerHTML=fields.map(d=>'<div class="field"><label for="tr_'+d[0]+'">'+L(d[1],d[2])+'</label><select id="tr_'+d[0]+'">'+d[3].map(v=>'<option>'+v+'</option>').join('')+'</select></div>').join('');fields.forEach(d=>{var e=$('tr_'+d[0]);e.value=trad[d[0]];e.onchange=()=>{trad[d[0]]=e.value;calc();};});$('woodLabel').textContent=L('Spine gỗ theo pound (#)','Wood spine in pounds (#)');$('woodHint').textContent=L('Nhập spine do nhà cung cấp đo. Không quy đổi trực tiếp sang spine carbon vì phương pháp đo khác nhau.','Enter supplier-measured pound spine. Do not directly convert to carbon spine because test methods differ.');$('woodSpine').value=trad.wood;$('woodSpine').oninput=()=>{trad.wood=$('woodSpine').value;calc();};}
-function tradUpdate(){var on=state.bow==='Traditional',wood=on&&['Wood','Bamboo'].includes(trad.material);$('tradWrap').hidden=!on;$('woodWrap').hidden=!wood;$('centerHint').textContent=trad.center==='Non-center cut'?L('Tên nằm lệch tâm cung và thường cần uốn nhiều hơn khi rời dây.','Arrow sits outside the bow center and often needs more flex.'):trad.center==='Center cut'?L('Riser được cắt tới tâm cung.','Riser is cut to the bow center.'):L('Riser được cắt qua tâm, giúp đặt tên gần tâm hơn.','Riser is cut past center, allowing closer arrow alignment.');}
+  // One local write per change. v3.1 keys stay untouched for rollback.
+  const storeKey = "arrownaut-v32";
+  const choices = {
+    lang: ["vi", "en"],
+    theme: ["dark", "light"],
+    lenUnit: ["in", "cm"],
+    massUnit: ["gr", "g"],
+    bow: types,
+    mode: ["simple", "advanced"],
+    use: ["indoor", "outdoor", "flight"],
+  };
+  const prefsKeys = ["lang", "theme", "lenUnit", "massUnit"];
+  function prefs() {
+    return Object.fromEntries(prefsKeys.map((k) => [k, state[k]]));
+  }
+  function requireValid(ok) {
+    if (!ok) throw Error("Invalid Arrownaut data");
+  }
+  function record(obj) {
+    return !!obj && typeof obj === "object" && !Array.isArray(obj);
+  }
+  function str(x, max) {
+    return typeof x === "string" && x.length <= max;
+  }
+  function validName(x) {
+    return str(x, 80) && x.trim().length > 0;
+  }
+  function setupData(src, legacy = false) {
+    requireValid(record(src) && record(src.values));
+    const settings = src.state || (legacy ? src : null);
+    requireValid(record(settings));
+    const s = { state: {}, values: {}, trad: {} };
+    for (const [key, options] of Object.entries(choices)) {
+      const item = settings[key] ?? (legacy ? defaults.state[key] : null);
+      requireValid(options.includes(item));
+      s.state[key] = item;
+    }
+    for (const d of definitions) {
+      const key = d[0],
+        value = src.values[key] ?? (legacy ? d[3] : null);
+      requireValid(N(value) || value === "");
+      s.values[key] = value;
+    }
+    for (const [key, , , opts] of fields) {
+      const item = src.trad?.[key] ?? (legacy ? defaults.trad[key] : null);
+      requireValid(opts.includes(item));
+      s.trad[key] = item;
+    }
+    const w = src.trad?.wood ?? (legacy ? "" : null);
+    requireValid(str(w, 60) || N(w));
+    s.trad.wood = String(w);
+    s.cam = src.cam ?? (legacy ? "Medium" : null);
+    s.release = src.release ?? (legacy ? "Mechanical" : null);
+    requireValid(["Soft", "Medium", "Aggressive"].includes(s.cam) && ["Finger", "Mechanical"].includes(s.release));
+    return s;
+  }
+  function validateDB(src) {
+    requireValid(
+      record(src) &&
+        record(src.ab) &&
+        record(src.prefs) &&
+        record(src.bare) &&
+        Array.isArray(src.lib) &&
+        Array.isArray(src.profiles),
+    );
+    const out = {
+      saved: src.saved === null ? null : setupData(src.saved),
+      prefs: {},
+      profiles: [],
+      lib: [],
+      ab: {},
+      active: src.active,
+      bare: {},
+    };
+    for (const k of prefsKeys) {
+      requireValid(choices[k].includes(src.prefs[k]));
+      out.prefs[k] = src.prefs[k];
+    }
+    for (const key of Object.keys(src.ab)) {
+      requireValid(["A", "B"].includes(key));
+      out.ab[key] = setupData(src.ab[key]);
+    }
+    const keys = new Set(["default"]);
+    for (const item of src.profiles) {
+      const key = "profile:" + item.name;
+      requireValid(validName(item.name) && !keys.has(key));
+      keys.add(key);
+      out.profiles.push({ name: item.name, setup: setupData(item.setup) });
+    }
+    requireValid(out.active === "" || out.profiles.some((p) => p.name === out.active));
+    for (const { name, spine, gpi, material } of src.lib) {
+      requireValid(validName(name) && contains(gpi, 2, 25) && ["", "Wood", "Bamboo"].includes(material));
+      requireValid(material ? contains(spine, 10, 150) && Number.isInteger(spine) : contains(spine, 150, 2000));
+      out.lib.push({ name, gpi, material, spine });
+    }
+    for (const [key, entries] of Object.entries(src.bare)) {
+      requireValid(keys.has(key) && Array.isArray(entries.points) && Array.isArray(entries.logs));
+      const points = entries.points
+        .map(({ d, c }) => {
+          requireValid(contains(d, 1, 150) && contains(c, 0, 100));
+          return { d, c };
+        })
+        .sort((a, b) => a.d - b.d);
+      const logs = entries.logs.map(({ date, tiller, brace, plunger, note }) => {
+        requireValid(
+          str(date, 20) &&
+            /^\d{4,}-\d\d-\d\d$/.test(date) &&
+            str(tiller, 100) &&
+            str(brace, 100) &&
+            N(+tiller) &&
+            N(+brace) &&
+            +brace >= 0 &&
+            str(plunger, 100) &&
+            str(note, 1000),
+        );
+        return { date, tiller, brace, plunger, note };
+      });
+      out.bare[key] = { points, logs };
+    }
+    return out;
+  }
+  function emptyDB() {
+    return { prefs: prefs(), saved: null, ab: {}, lib: [], profiles: [], active: "", bare: {} };
+  }
+  function legacyDB() {
+    const get = (name, fallback) => JSON.parse(localStorage.getItem("arrownaut-" + name) ?? "null") ?? fallback;
+    const db = emptyDB(),
+      saved = get("v21", null),
+      old = get("ab22", {});
+    if (saved) {
+      db.saved = setupData(saved, true);
+      for (const k of prefsKeys) db.prefs[k] = db.saved.state[k];
+    }
+    for (const key of ["A", "B"]) if (old[key]?.setup) db.ab[key] = setupData(old[key].setup, true);
+    db.lib = get("lib22", []).map((x) => ({ ...x, material: "" }));
+    db.profiles = get("profiles30", []).map((p) => ({ name: p.name, setup: setupData(p, true) }));
+    const active = get("active30", "");
+    if (db.profiles.some((p) => p.name === active)) db.active = active;
+    db.bare = get("bare30", {});
+    return validateDB(db);
+  }
+  let db = emptyDB(),
+    last = null,
+    blocked = false,
+    problem = "",
+    previousImport = null,
+    resultNotice = "";
+  function loadData() {
+    try {
+      last = localStorage.getItem(storeKey);
+      db = last === null ? legacyDB() : validateDB(JSON.parse(last));
+    } catch (error) {
+      blocked = true;
+      problem = "read";
+    }
+    const current = db.profiles.find((p) => p.name === db.active)?.setup || db.saved;
+    if (current) apply(current);
+    Object.assign(state, db.prefs);
+    if (current) resultNotice = T("restored");
+  }
+  function storageMsg() {
+    $("storageStatus").textContent =
+      problem === "read"
+        ? L(
+            "Không đọc được dữ liệu cũ. Phiên này chỉ lưu tạm. Hãy xuất JSON trước khi rời trang.",
+            "Previous data unavailable. This session is temporary. Export JSON before leaving.",
+          )
+        : problem === "conflict"
+          ? L(
+              "Dữ liệu đã đổi ở tab khác. Xuất bản tạm rồi tải lại trang để tránh ghi đè.",
+              "Another tab changed the data. Export this session and reload to avoid overwriting it.",
+            )
+          : problem
+            ? L(
+                "Trình duyệt không lưu được. Hãy xuất JSON trước khi đóng trang.",
+                "Browser storage unavailable. Export JSON before closing this page.",
+              )
+            : "";
+  }
+  function sessionNote() {
+    return problem ? L(" (chỉ phiên này)", " (session only)") : "";
+  }
+  function storeDB(next) {
+    if (blocked) return false;
+    try {
+      if (localStorage.getItem(storeKey) !== last) {
+        problem = "conflict";
+        storageMsg();
+        return false;
+      }
+      const data = JSON.stringify(next);
+      localStorage.setItem(storeKey, data);
+      last = data;
+      problem = "";
+      storageMsg();
+      return true;
+    } catch (e) {
+      problem = "write";
+      storageMsg();
+      return false;
+    }
+  }
+  function persist() {
+    previousImport = null;
+    $("undoImport").hidden = true;
+    db.prefs = prefs();
+    return storeDB(db);
+  }
+  function download() {
+    const data = {
+      app: "ARROWNAUT",
+      version: "3.2",
+      created: new Date().toISOString(),
+      data: { ...db, prefs: prefs() },
+      current: result ? snapshot() : null,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "arrownaut-3.2-" + data.created.slice(0, 10) + ".json";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    $("backupNotice").textContent = result
+      ? L("Đã tạo bản sao JSON.", "JSON backup created.")
+      : L("Đã sao lưu dữ liệu đã lưu. Bỏ qua các ô đang nhập sai.", "Saved records exported. Invalid draft omitted.");
+  }
+  function restore(next) {
+    if (!storeDB(next.data)) {
+      $("backupNotice").textContent = L(
+        "Không thể lưu. Dữ liệu hiện tại được giữ nguyên.",
+        "Unable to save. Current data is unchanged.",
+      );
+      return false;
+    }
+    db = next.data;
+    apply(next.current || db.profiles.find((p) => p.name === db.active)?.setup || db.saved || defaults);
+    Object.assign(state, db.prefs);
+    clearLogForm();
+    for (const k of ["pn", "sn", "ss"]) $(k).value = "";
+    for (const k of ["pmsg", "lsmsg"]) $(k).textContent = "";
+    render();
+    return true;
+  }
+  async function importData(file) {
+    if (!file) return;
+    let candidate;
+    try {
+      requireValid(file.size <= 16 * 1024 * 1024);
+      const raw = JSON.parse(await file.text());
+      requireValid(raw.app === "ARROWNAUT" && raw.version === "3.2");
+      candidate = { data: validateDB(raw.data), current: raw.current === null ? null : setupData(raw.current) };
+      if (candidate.current) requireValid(!Object.keys(fieldErrors(candidate.current)).length);
+    } catch (e) {
+      $("backupNotice").textContent = L(
+        "Tệp không hợp lệ. Chọn bản sao JSON v3.2. Dữ liệu cũ vẫn được giữ nguyên.",
+        "Invalid file. Choose a v3.2 JSON backup. Existing data is unchanged.",
+      );
+      return;
+    }
+    const { profiles, lib, bare } = candidate.data;
+    const count = Object.values(bare).reduce((n, b) => n + b.points.length + b.logs.length, 0);
+    if (
+      !confirm(
+        L(
+          "Thay dữ liệu trên trình duyệt bằng bản sao này? Có ",
+          "Replace this browser’s data with this backup? It contains ",
+        ) +
+          profiles.length +
+          L(" hồ sơ, ", " profiles, ") +
+          lib.length +
+          L(" shaft và ", " shafts and ") +
+          count +
+          L(" mốc hoặc nhật ký.", " marks or log entries."),
+      )
+    )
+      return;
+    const prior = { data: db, current: snapshot() };
+    if (restore(candidate)) {
+      previousImport = prior;
+      $("undoImport").hidden = false;
+      $("backupNotice").textContent = L(
+        "Đã khôi phục. Có thể hoàn tác trước lần lưu tiếp theo.",
+        "Restored. Undo is available until the next save.",
+      );
+    }
+  }
+  $("exportData").onclick = download;
+  $("importData").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    importData(file);
+  };
+  $("undoImport").onclick = () => {
+    if (previousImport && restore(previousImport)) {
+      previousImport = null;
+      $("undoImport").hidden = true;
+      $("backupNotice").textContent = L("Đã hoàn tác khôi phục.", "Restore undone.");
+    }
+  };
 
-try{var saved=JSON.parse(localStorage.getItem('arrownaut-v21')||'null');if(saved&&saved.values&&saved.state){if(saved.trad)Object.assign(trad,saved.trad);cam=saved.cam||'Medium';release=saved.release||'Mechanical';definitions.forEach(function(d){if(Object.prototype.hasOwnProperty.call(saved.values,d[0]))values[d[0]]=saved.values[d[0]];});['lang','theme','lenUnit','massUnit','bow','mode','use'].forEach(function(k){if(saved.state[k])state[k]=saved.state[k];});$('savedNotice').textContent=T('restored');}}catch(e){}render();
+  Object.assign(txt, {
+    intro: [
+      "Nhập thông số cung và tên để xem spine tham khảo. Đối chiếu với bảng của hãng trước khi chọn thân tên.",
+      "Enter your setup to estimate spine. Check the manufacturer’s chart before selecting a shaft.",
+    ],
+    lengthHelp: [
+      "Đo từ rãnh nock đến hết thân tên. Không tính phần đầu nhọn.",
+      "Measure from the nock groove to the end of the shaft. Exclude the point.",
+    ],
+    balanceHelp: [
+      "Đặt mũi tên đã lắp đủ lên một cạnh hẹp. Khi tên nằm cân bằng, đo từ rãnh nock tới điểm tựa và nhập vào ô điểm cân bằng.",
+      "Balance the assembled arrow on a narrow edge. Measure from the nock groove to the resting point and enter that distance above.",
+    ],
+    hardLabel: ["Cứng", "Stiff"],
+    centerLabel: ["Trong khoảng", "Within range"],
+    softLabel: ["Mềm", "Weak"],
+    notes: [
+      "Spine ước tính = 600 × (40/W) × (28/L)³ × (100/P)^0.25 × K. W là lực kéo (lb), L là chiều dài tên (inch), P là khối lượng đầu tên (grain), cộng insert khi chọn Advanced. K bằng 1 với Barebow và Olympic Recurve, 1,05 với Traditional, 0,85 × (340/IBO)^0.7 với Compound. Vùng xanh lấy ±10% quanh kết quả và chỉ hiển thị các số nguyên trong dải 150–2000. Số lớn là cỡ gần nhất trong danh sách của ứng dụng. Công thức chưa được hãng xác nhận.",
+      "Estimated spine = 600 × (40/W) × (28/L)³ × (100/P)^0.25 × K. W is draw weight in lb, L is arrow length in inches, P is point mass in grains plus the insert in Advanced. K is 1 for Barebow and Olympic Recurve, 1.05 for Traditional and 0.85 × (340/IBO)^0.7 for Compound. The green band covers whole numbers within ±10%, limited to 150–2000. The main number is the nearest size in the app’s list. This formula is unverified by manufacturers.",
+    ],
+    focNotes: [
+      "FOC = 100 × (điểm cân bằng / chiều dài tên − 0,5). Ưu tiên số đo thực tế. Khi thiếu số đo, Advanced ước tính theo vị trí linh kiện. Trọng tâm thân tên nằm giữa phần thân đã cắt, phụ kiện khác ở giữa chiều dài tên, đầu và insert ở cuối thân, nock ở rãnh, cánh cách rãnh 2 inch. Kết quả có thể khác khi cân thật. Mức đánh giá dùng FOC làm tròn đến 0,1%.",
+      "FOC = 100 × (balance distance / arrow length − 0.5). Measured balance takes priority. Without it, Advanced approximates component positions. The shaft is centered on its cut length, the point and insert at its front end, the nock at the groove, vanes 2 inches from the groove and extras at arrow midpoint. The actual balance may differ. Ratings use FOC rounded to 0.1%.",
+    ],
+    backupTitle: ["Sao lưu và khôi phục dữ liệu", "Backup and restore"],
+    backupHelp: [
+      "Dữ liệu nằm trên trình duyệt này. Tải bản sao gồm cấu hình, A/B, thư viện shaft, hồ sơ, mốc crawl và nhật ký. Khi nhập lại, bạn có thể xem số lượng và xác nhận trước khi thay dữ liệu.",
+      "Your data stays in this browser. Download setups, A/B, shafts, profiles, crawl marks and logs. Review the counts and confirm before replacing data.",
+    ],
+    exportData: ["Xuất JSON", "Export JSON"],
+    importData: ["Nhập JSON", "Import JSON"],
+    undoImport: ["Hoàn tác", "Undo restore"],
+  });
+  $("reset").onclick = () => {
+    apply(defaults);
+    db.active = "";
+    persist();
+    clearLogForm();
+    render();
+    $("savedNotice").textContent = L(
+      "Đã về mặc định. Nhấn Lưu cấu hình để giữ sau khi tải lại.",
+      "Defaults restored. Save setup to keep them after reload.",
+    );
+  };
+  $("save").onclick = () => {
+    if (!result) return;
+    db.saved = snapshot();
+    profileStatus();
+    if ($("records").disabled) db.active = "";
+    const ok = persist();
+    bareRender();
+    $("savedNotice").textContent = ok ? T("saved") : L("Chỉ lưu trong phiên này.", "Saved for this session only.");
+  };
+  $("copy").onclick = async () => {
+    const text = window.arrowReport;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      $("cs").textContent = T("copied");
+    } catch (e) {
+      const area = $("manualCopy");
+      area.hidden = false;
+      area.value = text;
+      area.focus();
+      area.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch {}
+      area.hidden = copied;
+      $("cs").textContent = copied ? T("copied") : L("Chọn Sao chép trong ô bên dưới.", "Select Copy in the box below.");
+    }
+  };
+  const tabs = ["Calc", "Compare", "Bare"];
+  function switchTab(name, scroll = true) {
+    for (const k of tabs) {
+      const on = name === k;
+      $("page" + k).hidden = !on;
+      $("tab" + k).setAttribute("aria-selected", String(on));
+      $("tab" + k).tabIndex = on ? 0 : -1;
+    }
+    if (name === "Bare") profileStatus();
+    if (scroll) {
+      $("tab" + name).focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      if (name === "Calc") $("results").scrollTop = 0;
+    }
+  }
+  tabs.forEach((key, i) => {
+    const el = $("tab" + key);
+    el.onclick = () => switchTab(key);
+    el.onkeydown = (e) => {
+      const j = { ArrowLeft: (i + 2) % 3, ArrowRight: (i + 1) % 3, Home: 0, End: 2 }[e.key];
+      if (j !== undefined) {
+        e.preventDefault();
+        switchTab(tabs[j]);
+      }
+    };
+  });
+  $("jump").onclick = () => {
+    const target = $("pageCalc").querySelector('[aria-invalid="true"]:not(:disabled)') || $("results");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  };
+  function updatePrefs() {
+    $("jump").title = L("Xem kết quả", "View results");
+    document.querySelector('meta[name="theme-color"]').content = state.theme === "dark" ? "#0b0f16" : "#f3f5f8";
+    $("themeBtn").setAttribute("aria-label", L("Đổi giao diện", "Toggle theme"));
+    $("lenUnit").setAttribute("aria-label", L("Đơn vị chiều dài", "Length unit"));
+    $("massUnit").setAttribute("aria-label", L("Đơn vị khối lượng", "Mass unit"));
+    storageMsg();
+  }
+  loadData();
+  clearLogForm();
+  render();
+  switchTab("Calc", false);
+  $("savedNotice").textContent = resultNotice;
 })();
-</script></body></html>
+    </script>
+  </body>
+</html>
