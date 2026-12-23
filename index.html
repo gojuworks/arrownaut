@@ -1131,6 +1131,82 @@
         }
       }
 
+      .shaftSearch {
+        margin: 10px 0 14px;
+      }
+      #dbSearch {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        height: 44px;
+        color: var(--fg);
+        background: var(--input);
+        border: 1px solid var(--edge);
+        padding: 0 12px;
+        border-radius: 9px;
+      }
+      #dbSearch:focus {
+        border-color: var(--accent);
+      }
+      #hitCount:not(:empty) {
+        display: block;
+        margin: 7px 0;
+        color: var(--muted);
+      }
+      #dbResults {
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        overflow: auto;
+        max-height: 220px;
+      }
+      #dbResults button {
+        width: 100%;
+        min-height: 44px;
+        border: none;
+        display: flex;
+        gap: 3px 10px;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 9px 12px;
+        flex-wrap: wrap;
+        border-radius: 0;
+        background: transparent;
+        color: var(--fg);
+        font-size: 13px;
+      }
+      #dbResults button + button {
+        border-top: 1px solid var(--edge);
+      }
+      #dbResults button:is(:focus, :hover) {
+        background: var(--input);
+        color: var(--accent);
+        outline-offset: -2px;
+      }
+      #dbResults button small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #proShaft .field {
+        min-width: 0;
+      }
+      #proShaft select {
+        width: 100%;
+        text-overflow: ellipsis;
+      }
+      @media (max-width: 560px) {
+        #dbSearch {
+          font-size: 16px;
+        }
+        #dbResults button {
+          align-items: start;
+          flex-direction: column;
+        }
+        #dbResults {
+          max-height: 240px;
+        }
+      }
+
       #jumpCatalog {
         margin-bottom: 15px;
         color: var(--accent);
@@ -1274,6 +1350,11 @@
               <button id="jumpCatalog" type="button" class="plain"></button>
               <div id="proShaft" hidden>
                 <div class="lineHead"><strong id="dbTitle"></strong><small id="dbCount"></small></div>
+                <div class="shaftSearch">
+                  <input type="search" id="dbSearch" autocomplete="off" aria-controls="dbResults" aria-describedby="hitCount" />
+                  <small id="hitCount" role="status"></small>
+                  <div id="dbResults" hidden></div>
+                </div>
                 <div class="grid catalogControls">
                   <div class="field">
                     <label for="make" id="makeTitle"></label
@@ -1485,7 +1566,7 @@
     ["dw", "Lực kéo thực tế / đỉnh (lbs)", "Actual / peak draw weight (lbs)", 42, 10, 100, 0.5, "lbs", "equipment"],
     ["dl", "Chiều dài kéo", "Draw length", 30, 15, 35, 0.25, "length", "equipment"],
     ["al", "Chiều dài tên", "Arrow length", 28.74, 15, 36, 0.01, "length", "equipment"],
-    ["sp", "Spine hiện tại", "Current shaft spine", 500, 150, 2000, 1, "spine", "equipment"],
+    ["sp", "Spine hiện tại", "Current shaft spine", 500, 100, 2600, 1, "spine", "equipment"],
     ["cut", "Chiều dài riêng của thân tên (tùy chọn)", "Bare shaft length (optional)", "", 10, 36, 0.01, "length", "builder"],
     ["gpi", "Trọng lượng thân tên (GPI)", "Shaft weight (GPI)", 7, 2, 25, 0.1, "gpi", "builder"],
     ["pw", "Đầu tên", "Point weight", 110, 1, 400, 1, "weight", "builder"],
@@ -1693,7 +1774,7 @@
               "Riser is cut past center, allowing closer arrow alignment.",
             );
   }
-  // Catalog records use [spine, GPI, OD, uncut inches, optional size code]. OD is in mm unless inOD is true.
+  // [spine, GPI, OD in mm (inOD = inches), uncut inches, optional size code]. null means unavailable.
   const catalog = [
     {
       brand: "Elong",
@@ -1742,6 +1823,7 @@
         [1500, 3.81, 5.08, 32],
       ],
       min: 26,
+      alias: "24T",
     },
     {
       brand: "Elong",
@@ -1757,6 +1839,7 @@
         [900, 6.18, 4.84, null],
         [1000, 5.74, 4.73, null],
       ],
+      alias: "30T",
     },
     {
       brand: "Elong",
@@ -1868,13 +1951,13 @@
         [750, 5.18, 5.4, 32],
         [800, 5.03, 5.32, 32],
       ],
-      taper: false,
+      taper: true,
     },
     {
       brand: "Accmos",
       model: "Pure Carbon 4.2 mm",
       id: "ac42",
-      src: "https://instagrid.me/products/accmos-12pc-id-42mm-165-custom-length-carbon-arrows-22-31-in/221542836/",
+      src: "https://www.tiendamia.cr/p/amz/b08czs41ym/accmos-id-de-eje-de-flecha-de-carbono-0-165-in",
       tolerance: "0.003",
       rows: [
         [300, 11.54, 6.46, 31],
@@ -1890,6 +1973,11 @@
         [1300, 4.16, 5.18, 31],
         [1500, 4, 5.05, 31],
         [1800, 3.89, 5, 31],
+        [450, 8.63, 5.99, 31],
+        [550, 7.47, 5.77, 31],
+        [650, 6.42, 5.59, 31],
+        [750, 5.94, 5.51, 31],
+        [850, 5.48, 5.41, 31],
       ],
       reseller: true,
     },
@@ -1936,6 +2024,7 @@
         [2000, 3.4, 0.198, 28.25],
       ],
       inOD: true,
+      sixPack: true,
     },
     {
       brand: "Easton",
@@ -1962,6 +2051,7 @@
         [2000, 3.4, 0.198, 28.25],
       ],
       inOD: true,
+      sixPack: true,
     },
     {
       brand: "Easton",
@@ -1975,6 +2065,7 @@
         [475, 6.4, 0.356, 31.5],
       ],
       inOD: true,
+      sixPack: true,
     },
     {
       brand: "Easton",
@@ -1996,6 +2087,7 @@
         [950, 5.1, 0.21, 30.75],
       ],
       inOD: true,
+      sixPack: true,
     },
     {
       brand: "Black Eagle",
@@ -2037,7 +2129,7 @@
       brand: "Gold Tip",
       model: "Pierce Tour",
       id: "pierce",
-      src: "https://www.goldtip.com/on/demandware.static/-/Library-Sites-HuntShootAccessoriesSharedLibrary/default/v22b5bad9e3a84315a7ea048b99e2b2d84f5b7bf7/GoldTip/Images/learn/2025_GoldTip_Beestinger_Catalog_Web.pdf?version=1%2C704%2C739%2C892%2C945#page=49",
+      src: "https://goldtip.com/products/kinetic-pierce-tour-target-arrows",
       tolerance: "0.001",
       rows: [
         [700, 5.5, 0.213, 30],
@@ -2049,6 +2141,2643 @@
         [250, 9.8, 0.245, 32],
       ],
       inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-axis-long-range-match-grade",
+      model: "4 mm Axis Long Range Match Grade",
+      src: "https://eastonarchery.com/arrows_/4mm-axis-long-range-match-grade/",
+      rows: [
+        [250, 9.8, 0.244, 33],
+        [300, 9.3, 0.241, 32.5],
+        [340, 8.3, 0.234, 32],
+        [400, 7.6, 0.229, 31.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-axis-long-range",
+      model: "4 mm Axis Long Range",
+      src: "https://eastonarchery.com/arrows_/4mm-axis-long-range/",
+      rows: [
+        [250, 9.8, 0.244, 33],
+        [300, 9.3, 0.241, 32.5],
+        [340, 8.3, 0.234, 32],
+        [400, 7.6, 0.229, 31.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-carbon-injexion",
+      model: "4 mm Carbon Injexion",
+      src: "https://eastonarchery.com/arrows_/4mm-carbon-injexion/",
+      rows: [
+        [480, 8.3, 0.231, 31.25],
+        [400, 8.9, 0.236, 31.75],
+        [330, 10.2, 0.244, 32.25],
+        [280, 11.2, 0.252, 32.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-fmj-injexion",
+      model: "4 mm FMJ Injexion",
+      src: "https://eastonarchery.com/arrows_/4mm-fmj-injexion/",
+      rows: [
+        [460, 9, 0.228, 31],
+        [400, 9.8, 0.234, 31.5],
+        [330, 11, 0.24, 32],
+        [280, 12, 0.243, 32.5],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-fmj-match-grade",
+      model: "4 mm FMJ Match Grade",
+      src: "https://eastonarchery.com/arrows_/4mm-fmj-match-grade/",
+      rows: [
+        [400, 9.8, 0.234, 31.5],
+        [340, 11, 0.24, 32],
+        [300, 11.7, 0.244, 32.5],
+        [250, 12.3, 0.247, 33],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-fmj",
+      model: "4 mm FMJ",
+      src: "https://eastonarchery.com/arrows_/4mm-fmj/",
+      rows: [
+        [400, 9.8, 0.234, 31.5],
+        [340, 11, 0.24, 32],
+        [300, 11.7, 0.244, 32.5],
+        [250, 12.3, 0.247, 33],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-x10-parallel-pro-hunter",
+      model: "4 mm X10 Parallel Pro Hunter",
+      src: "https://eastonarchery.com/arrows_/4mm-x10-parallel-pro-hunter/",
+      rows: [
+        [250, 10.8, 0.245, 34],
+        [300, 9.5, 0.236, 33.63],
+        [340, 8.9, 0.231, 33.63],
+        [380, 8.3, 0.227, 32.63],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-axis-2",
+      model: "5 mm Axis Match Grade",
+      src: "https://eastonarchery.com/wp-content/uploads/2026/03/Easton-2026.pdf#page=10",
+      rows: [
+        [600, 7.2, 0.253, 30.5],
+        [500, 8.1, 0.258, 31],
+        [400, 9, 0.264, 31.5],
+        [340, 9.5, 0.267, 32],
+        [300, 10.7, 0.275, 32.5],
+        [260, 11.5, 0.28, 33],
+        [200, 12, 0.286, 33],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      sixPack: true,
+      edition: 2026,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-axis-carbon-arrows",
+      model: "5 mm Axis",
+      src: "https://eastonarchery.com/arrows_/5mm-axis-carbon-arrows/",
+      rows: [
+        [600, 7.2, 0.253, 30.5],
+        [500, 8.1, 0.258, 31],
+        [400, 9, 0.264, 31.5],
+        [340, 9.5, 0.267, 32],
+        [300, 10.7, 0.275, 32.5],
+        [260, 11.5, 0.28, 34],
+        [200, 12, 0.286, 34],
+        [700, 6.1, 0.245, 30],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      sixPack: true,
+      archive: {
+        source: "https://eastonarchery.com/wp-content/uploads/2026/03/Easton-2026.pdf#page=10",
+        spines: [700],
+        year: 2026,
+      },
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-axis-spt",
+      model: "5 mm Axis Sport (SPT)",
+      src: "https://eastonarchery.com/arrows_/5mm-axis-spt/",
+      rows: [
+        [600, 7.2, 0.253, 30.5],
+        [500, 8.1, 0.258, 31],
+        [400, 9, 0.264, 31.5],
+        [340, 9.5, 0.267, 32],
+        [300, 10.7, 0.275, 32.5],
+        [260, 11.5, 0.28, 34],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-axis-traditional",
+      model: "5 mm Axis Traditional",
+      src: "https://eastonarchery.com/arrows_/5mm-axis-traditional/",
+      rows: [
+        [700, 6.8, 0.245, 31.5],
+        [600, 7.9, 0.253, 32.25],
+        [500, 8.9, 0.261, 32.5],
+        [400, 9.8, 0.267, 32.75],
+        [340, 10.3, 0.27, 33],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-autumn-orange",
+      model: "5 mm FMJ Autumn Orange",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-autumn-orange/",
+      rows: [
+        [400, 10.2, 0.263, 31.5],
+        [340, 11.3, 0.269, 32],
+        [300, 12, 0.273, 32.5],
+        [250, 11.5, 0.273, 33],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-limited-edition-camo-hunter",
+      model: "5 mm FMJ Woodland Camo",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-limited-edition-camo-hunter/",
+      rows: [
+        [500, 9.1, 0.256, 31],
+        [400, 10.2, 0.263, 31.5],
+        [340, 11.3, 0.269, 32],
+        [300, 12, 0.273, 32.5],
+        [250, 11.5, 0.273, 33],
+      ],
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-match-grade",
+      model: "5 mm FMJ Match Grade",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-match-grade/",
+      rows: [
+        [500, 9.1, 0.256, 31],
+        [400, 10.2, 0.263, 31.5],
+        [340, 11.3, 0.269, 32],
+        [300, 12, 0.273, 32.5],
+        [250, 11.5, 0.273, 33],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      sixPack: true,
+      alias: "FMJ Classic Full Metal Jacket",
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-max-bottomland-match-grade",
+      model: "5 mm FMJ Max Mossy Oak Bottomland Match Grade",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-max-bottomland-match-grade/",
+      rows: [
+        [200, 13.3, 0.28, 33.5],
+        [250, 11.3, 0.269, 33],
+        [300, 10.3, 0.264, 32.5],
+        [340, 9.8, 0.261, 32],
+        [400, 9, 0.257, 31.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-max-match-grade",
+      model: "5 mm FMJ Max Match Grade",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-max-match-grade/",
+      rows: [
+        [200, 13.3, 0.28, 33.5],
+        [250, 11.3, 0.269, 33],
+        [300, 10.3, 0.264, 32.5],
+        [340, 9.8, 0.261, 32],
+        [400, 9, 0.257, 31.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-max-mossy-oak-bottomland",
+      model: "5 mm FMJ Max Mossy Oak Bottomland",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-max-mossy-oak-bottomland/",
+      rows: [
+        [200, 13.3, 0.28, 33.5],
+        [250, 11.3, 0.269, 33],
+        [300, 10.3, 0.264, 32.5],
+        [340, 9.8, 0.261, 32],
+        [400, 9, 0.257, 31.5],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-fmj-max",
+      model: "5 mm FMJ Max",
+      src: "https://eastonarchery.com/arrows_/5mm-fmj-max/",
+      rows: [
+        [200, 13.3, 0.28, 33.5],
+        [250, 11.3, 0.269, 33],
+        [300, 10.3, 0.264, 32.5],
+        [340, 9.8, 0.261, 32],
+        [400, 9, 0.257, 31.5],
+      ],
+      inOD: true,
+      tolerance: "0.001",
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-full-metal-jacket",
+      model: "5 mm FMJ",
+      src: "https://eastonarchery.com/arrows_/5mm-full-metal-jacket/",
+      rows: [
+        [500, 9.1, 0.256, 31],
+        [400, 10.2, 0.263, 31.5],
+        [340, 11.3, 0.269, 32],
+        [300, 12, 0.273, 32.5],
+        [250, 11.5, 0.273, 33],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      sixPack: true,
+      alias: "FMJ Classic Full Metal Jacket",
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5-matrix",
+      model: "6.5 Matrix & Match Grade",
+      src: "https://eastonarchery.com/arrows_/6-5-matrix/",
+      rows: [
+        [500, 6.8, 0.288, 30.75],
+        [400, 7.4, 0.29, 31.25],
+        [340, 8.1, 0.295, 31.75],
+        [300, 8.9, 0.299, 32.25],
+        [250, 9.4, 0.302, 32.5],
+      ],
+      tolerance: "0.003 / 0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5-whiteout",
+      model: "6.5 Whiteout",
+      src: "https://eastonarchery.com/arrows_/6-5-whiteout/",
+      rows: [
+        [500, 7.5, 0.291, 30.75],
+        [400, 8.1, 0.294, 31.25],
+        [340, 8.8, 0.298, 31.75],
+        [300, 9.6, 0.301, 32.25],
+      ],
+      inOD: true,
+      sixPack: true,
+      tolerance: "0.003",
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5junior",
+      model: "6.5 mm Junior",
+      src: "https://eastonarchery.com/arrows_/6-5junior/",
+      rows: [
+        [300, 9.5, 0.3, 32.25],
+        [340, 9.3, 0.298, 31.75],
+        [400, 8.4, 0.294, 31],
+        [500, 7.3, 0.287, 30.5],
+      ],
+      inOD: true,
+      discontinued: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5mm-acu-carbon-arrows-match-grade",
+      model: "6.5 mm Match Grade",
+      src: "https://eastonarchery.com/arrows_/6-5mm-acu-carbon-arrows-match-grade/",
+      rows: [
+        [250, 10, 0.301, 32.5],
+        [300, 9.5, 0.3, 32.25],
+        [340, 9.3, 0.298, 31.75],
+        [400, 8.4, 0.294, 31],
+        [500, 7.3, 0.287, 30.5],
+      ],
+      inOD: true,
+      sixPack: true,
+      tolerance: "0.001",
+      alias: "Acu Carbon",
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5mm-acu-carbon-bowhunter",
+      model: "6.5 mm Bowhunter",
+      src: "https://eastonarchery.com/arrows_/6-5mm-acu-carbon-bowhunter/",
+      rows: [
+        [250, 10, 0.301, 32.5],
+        [300, 9.5, 0.3, 32.25],
+        [340, 9.3, 0.298, 31.75],
+        [400, 8.4, 0.294, 31],
+        [500, 7.3, 0.287, 30.5],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5mm-acu-carbon-classic",
+      model: "6.5 mm Hunter Classic",
+      src: "https://eastonarchery.com/arrows_/6-5mm-acu-carbon-classic/",
+      rows: [
+        [250, 10, 0.301, 32.5],
+        [300, 9.5, 0.3, 32.25],
+        [340, 9.3, 0.298, 31.75],
+        [400, 8.4, 0.294, 31],
+        [500, 7.3, 0.287, 30.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6mm-aftermath",
+      model: "6 mm AFTERMATH",
+      src: "https://eastonarchery.com/arrows_/6mm-aftermath/",
+      rows: [
+        [600, 6.4, 0.269, 30.75],
+        [500, 7.3, 0.285, 30.75],
+        [400, 8.8, 0.246, 31.25],
+        [340, 9.6, 0.295, 31.75],
+        [300, 10.2, 0.291, 32.25],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6mm-axis-under-armour",
+      model: "6 mm Axis Under Armour",
+      src: "https://eastonarchery.com/arrows_/6mm-axis-under-armour/",
+      rows: [
+        [500, 7.3, 0.276, 30.75],
+        [400, 8.8, 0.283, 31.25],
+        [340, 9.6, 0.287, 31.75],
+        [300, 10.2, 0.291, 32.25],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6mm-bloodline-2",
+      model: "6 mm Bloodline & Bloodline F.O.C",
+      src: "https://eastonarchery.com/arrows_/6mm-bloodline-2/",
+      rows: [
+        [400, 7.7, 0.28, 31],
+        [330, 8.7, 0.285, 31.5],
+        [240, 9.4, 0.287, 32],
+        [480, 6.8, 0.275, 29.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      archive: {
+        source: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Hunting_Catalog__email_web.pdf",
+        spines: [480],
+        year: 2018,
+      },
+    },
+    {
+      brand: "Easton",
+      id: "ea-6mm-hexx-2",
+      model: "6 mm HEXX & HEXX F.O.C.",
+      src: "https://eastonarchery.com/arrows_/6mm-hexx-2/",
+      rows: [
+        [400, 7.2, 0.276, 31],
+        [330, 7.9, 0.28, 31.5],
+        [260, 9.3, 0.288, 32],
+        [480, 6.3, 0.271, 29.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      archive: {
+        source: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Hunting_Catalog__email_web.pdf",
+        spines: [480],
+        year: 2018,
+      },
+    },
+    {
+      brand: "Easton",
+      id: "ea-a-c-c",
+      model: "A/C/C",
+      src: "https://eastonarchery.com/arrows_/a-c-c/",
+      rows: [
+        [1500, 4.7, 0.2, 28, "2-00"],
+        [1300, 5.1, 0.204, 28.5, "3L-00"],
+        [1150, 5.5, 0.208, 28.5, "3-00"],
+        [1020, 6.1, 0.223, 29, "2L-04"],
+        [920, 6.5, 0.228, 29.5, "2-04"],
+        [830, 6.7, 0.228, 29.5, "3X-04"],
+        [750, 7, 0.231, 30, "3L-04"],
+        [680, 7.2, 0.231, 30, "3-04"],
+        [620, 7.5, 0.242, 31, "3L-18"],
+        [560, 7.8, 0.245, 31, "3-18"],
+        [500, 8.1, 0.257, 31.5, "3-28"],
+        [440, 8.6, 0.265, 31.5, "3-39"],
+        [390, 8.8, 0.276, 32, "3-49"],
+        [340, 9.5, 0.289, 32.5, "3-60"],
+        [300, 9.9, 0.301, 33, "3-71"],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-a-c-e",
+      model: "A/C/E",
+      src: "https://eastonarchery.com/arrows_/a-c-e/",
+      rows: [
+        [370, 7.9, 0.23, 32.62],
+        [400, 7.5, 0.23, 32.62],
+        [430, 7, 0.224, 32.62],
+        [470, 6.8, 0.223, 32.62],
+        [520, 6.7, 0.216, 31.62],
+        [570, 6.3, 0.216, 31.62],
+        [620, 6.1, 0.214, 30.62],
+        [670, 5.9, 0.212, 30.62],
+        [720, 6.4, 0.215, 29.62],
+        [780, 6, 0.216, 29.62],
+        [850, 5.7, 0.213, 28.62],
+        [920, 5.8, 0.213, 28.62],
+        [1000, 5.7, 0.213, 28.62],
+        [1100, 5.1, 0.205, 28.62],
+        [1250, 5.1, 0.205, 26.62],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      taper: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-a-c-g",
+      model: "A/C/G",
+      src: "https://eastonarchery.com/arrows_/a-c-g/",
+      rows: [
+        [1500, 4.7, 0.201, 28],
+        [1300, 5.1, 0.204, 28.5],
+        [1150, 5.5, 0.208, 28.5],
+        [1000, 5.5, 0.204, 29],
+        [880, 5.9, 0.207, 29.5],
+        [810, 6.1, 0.209, 30],
+        [710, 6.5, 0.213, 30.5],
+        [660, 6.9, 0.215, 30.75],
+        [610, 7.3, 0.218, 31],
+        [540, 7.7, 0.221, 31.5],
+        [480, 8.4, 0.226, 32],
+        [430, 8.9, 0.229, 32.5],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-apollo",
+      model: "APOLLO",
+      src: "https://eastonarchery.com/arrows_/apollo/",
+      rows: [
+        [2000, 3.4, 0.198, 28.25],
+        [1800, 3.6, 0.2, 28.5],
+        [1600, 3.8, 0.202, 28.75],
+        [1400, 4.2, 0.205, 29],
+        [1200, 5.5, 0.211, 27.5],
+        [1070, 5.5, 0.214, 28],
+        [950, 6.2, 0.216, 28.5],
+        [840, 6.5, 0.218, 29],
+        [740, 7.2, 0.223, 29.5],
+        [670, 7.7, 0.226, 30],
+        [610, 8.1, 0.229, 30.5],
+        [560, 8.4, 0.231, 31],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+      discontinued: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-camo-hunter",
+      model: "XX75 CAMO HUNTER",
+      src: "https://eastonarchery.com/arrows_/camo-hunter/",
+      rows: [
+        [627, 10, null, 31, "1916"],
+        [537, 10.6, null, 31, "2016"],
+        [468, 12.3, null, 31, "2018"],
+        [513, 10.4, null, 32, "2114"],
+        [413, 12, null, 31.5, "2117"],
+        [464, 9.8, null, 32, "2213"],
+        [425, 10.7, null, 31.5, "2215"],
+        [382, 12, null, 31.5, "2216"],
+        [342, 13.8, null, 32, "2219"],
+        [303, 13.3, null, 32, "2317"],
+        [372, 10.5, null, 32.5, "2413"],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      alloy: true,
+      minimum: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-carbon-legacy-5mm-fred-eichler-edition",
+      model: "CARBON LEGACY 5 mm FRED EICHLER EDITION",
+      src: "https://eastonarchery.com/arrows_/carbon-legacy-5mm-fred-eichler-edition/",
+      rows: [
+        [700, 6.8, 0.254, 34],
+        [600, 7, 0.256, 34],
+        [500, 8, 0.261, 34],
+        [400, 8.9, 0.267, 34],
+        [340, 9.8, 0.272, 34],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-carbon-legacy",
+      model: "CARBON LEGACY",
+      src: "https://eastonarchery.com/arrows_/carbon-legacy/",
+      rows: [
+        [700, 7.1, 0.289, 34],
+        [600, 7.5, 0.291, 34],
+        [500, 8.3, 0.296, 34],
+        [400, 9.3, 0.301, 34],
+        [340, 10.1, 0.307, 34],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-carbon-one",
+      model: "CARBON ONE",
+      src: "https://eastonarchery.com/arrows_/carbon-one/",
+      rows: [
+        [2000, 3.4, 0.198, 28.25],
+        [1800, 3.6, 0.2, 28.5],
+        [1600, 3.8, 0.202, 28.75],
+        [1400, 4.2, 0.205, 29],
+        [1150, 5, 0.208, 28.12],
+        [1000, 5, 0.208, 28.375],
+        [900, 5.3, 0.211, 28.75],
+        [810, 5.8, 0.214, 29.125],
+        [730, 6, 0.216, 29.75],
+        [660, 6.6, 0.22, 30.375],
+        [600, 6.9, 0.222, 30.75],
+        [550, 6.9, 0.223, 31.094],
+        [500, 7.4, 0.226, 31.5],
+        [450, 8.1, 0.231, 31.875],
+        [410, 8.5, 0.234, 32.094],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-easton-5-0",
+      model: "5.0",
+      src: "https://eastonarchery.com/arrows_/easton-5-0/",
+      rows: [
+        [200, 10.6, 0.273, 33.5],
+        [250, 9.5, 0.27, 33],
+        [300, 8.4, 0.264, 32.5],
+        [340, 7.5, 0.258, 32],
+        [400, 6.8, 0.253, 31.5],
+        [500, 6.2, 0.249, 31],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-easton-5-0matchgrade",
+      model: "5.0 Match Grade",
+      src: "https://eastonarchery.com/arrows_/easton-5-0matchgrade/",
+      rows: [
+        [200, 10.6, 0.273, 33.5],
+        [250, 9.5, 0.27, 33],
+        [300, 8.4, 0.264, 32.5],
+        [340, 7.5, 0.258, 32],
+        [400, 6.8, 0.253, 31.5],
+        [500, 6.2, 0.249, 31],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-fmj-dangerous-game-5mm",
+      model: "5 mm FMJ Dangerous Game",
+      src: "https://eastonarchery.com/arrows_/fmj-dangerous-game-5mm/",
+      rows: [
+        [300, 16, 0.28, 32],
+        [250, 17.7, 0.29, 32.5],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-fmj-legend-limited-edition",
+      model: "FMJ Legend Limited Edition",
+      src: "https://eastonarchery.com/arrows_/fmj-legend-limited-edition/",
+      rows: [
+        [400, 10.2, 0.263, 31.5],
+        [340, 11.3, 0.269, 32],
+        [300, 12, 0.273, 32.5],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-fmj-match",
+      model: "FMJ Match",
+      src: "https://eastonarchery.com/arrows_/fmj-match/",
+      rows: [
+        [375, 10.3, 0.239, 32],
+        [400, 10, 0.236, 31.5],
+        [450, 9.4, 0.233, 31.25],
+        [490, 8.9, 0.231, 31],
+        [530, 8.4, 0.226, 30.75],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      discontinued: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-gamegetter",
+      model: "GameGetter",
+      src: "https://eastonarchery.com/arrows_/gamegetter/",
+      rows: [
+        [537, 10, 0.289, 31, "500"],
+        [413, 10.6, 0.291, 31, "400"],
+        [349, 11.7, 0.296, 31, "340"],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      alloy: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-hyperspeed",
+      model: "Hyperspeed & Hyperspeed Pro",
+      src: "https://eastonarchery.com/arrows_/hyperspeed/",
+      rows: [
+        [500, 6.9, 0.287, 30.75],
+        [400, 7.4, 0.291, 31.25],
+        [340, 8.1, 0.295, 31.75],
+        [300, 8.8, 0.298, 32.25],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-inspire",
+      model: "Inspiré",
+      src: "https://eastonarchery.com/arrows_/inspire/",
+      rows: [
+        [2000, 3.4, 0.198, 28.25],
+        [1800, 3.6, 0.2, 28.5],
+        [1600, 3.8, 0.202, 28.75],
+        [1400, 4.2, 0.205, 29],
+        [1200, 7.2, 0.22, 27.25],
+        [1000, 7.2, 0.22, 27.5],
+        [900, 7.7, 0.223, 28.5],
+        [750, 8.1, 0.227, 29.5],
+        [630, 7.9, 0.254, 30.5],
+        [570, 8.2, 0.256, 31.5],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-legacy",
+      model: "XX75 LEGACY",
+      src: "https://eastonarchery.com/arrows_/legacy/",
+      rows: [
+        [623, 10, null, 31, "1916"],
+        [531, 10.6, null, 32, "2016"],
+        [464, 12.3, null, 30.5, "2018"],
+        [407, 12, null, 31.5, "2117"],
+        [376, 12, null, 32, "2216"],
+        [337, 13.8, null, 32, "2219"],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      alloy: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-neos",
+      model: "XX75 NEOS",
+      src: "https://eastonarchery.com/arrows_/neos/",
+      rows: [[957, 9.8, 0.255, 32.5, "1618"]],
+      tolerance: "0.008",
+      inOD: true,
+      alloy: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-procomp-hunting-series",
+      model: "PROCOMP Hunting Series",
+      src: "https://eastonarchery.com/arrows_/procomp-hunting-series/",
+      rows: [
+        [250, 10.8, 0.245, 34],
+        [300, 9.5, 0.236, 33.63],
+        [340, 8.9, 0.231, 33.63],
+        [380, 8.3, 0.227, 32.63],
+        [420, 7.8, 0.224, 32.63],
+        [470, 7.3, 0.22, 32.63],
+        [520, 7, 0.217, 31.6],
+        [570, 6.6, 0.215, 31.6],
+        [610, 7.3, 0.218, 31],
+        [660, 6.9, 0.215, 30.75],
+        [710, 6.5, 0.213, 30.5],
+        [810, 6.1, 0.209, 30],
+        [880, 5.9, 0.207, 29.5],
+        [1000, 5.5, 0.204, 29],
+        [1150, 5.5, 0.208, 28.5],
+      ],
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-procomp",
+      model: "ProComp",
+      src: "https://eastonarchery.com/arrows_/procomp/",
+      rows: [
+        [250, 10.8, 0.245, 34],
+        [300, 9.5, 0.236, 33.63],
+        [340, 8.9, 0.231, 33.63],
+        [380, 8.3, 0.227, 32.63],
+        [420, 7.8, 0.224, 32.63],
+        [470, 7.3, 0.22, 32.63],
+        [520, 7, 0.217, 31.6],
+        [570, 6.6, 0.215, 31.6],
+        [610, 7.3, 0.218, 31],
+        [660, 6.9, 0.215, 30.75],
+        [710, 6.5, 0.213, 30.5],
+        [810, 6.1, 0.209, 30],
+        [880, 5.9, 0.207, 29.5],
+        [1000, 5.5, 0.204, 29],
+        [1150, 5.5, 0.208, 28.5],
+      ],
+      tolerance: "0.0015",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-rx7-the-ultimate-indoor-recurve-arrow-shaft",
+      model: "RX7",
+      src: "https://eastonarchery.com/arrows_/rx7-the-ultimate-indoor-recurve-arrow-shaft/",
+      rows: [
+        [420, 10.4, 0.365, 33.75, "23-420"],
+        [475, 9.7, 0.348, 33.5, "22-475"],
+        [520, 9.3, 0.328, 32.5, "21-520"],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      alloy: true,
+      taper: true,
+      minimum: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-sonic-6-0-match-grade",
+      model: "Sonic 6.0 Match Grade",
+      src: "https://eastonarchery.com/arrows_/sonic-6-0-match-grade/",
+      rows: [
+        [250, 9.5, 0.291, 32.5],
+        [300, 8.8, 0.286, 32],
+        [340, 7.8, 0.279, 31.5],
+        [400, 7.2, 0.275, 31],
+        [500, 6.7, 0.273, 30.5],
+        [600, 5.8, 0.268, 30.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-sonic-arrow-6-0",
+      model: "Sonic 6.0",
+      src: "https://eastonarchery.com/arrows_/sonic-arrow-6-0/",
+      rows: [
+        [250, 9.5, 0.291, 32.5],
+        [300, 8.8, 0.286, 32],
+        [340, 7.8, 0.279, 31.5],
+        [400, 7.2, 0.275, 31],
+        [500, 6.7, 0.273, 30.5],
+        [600, 5.8, 0.268, 30.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-superdrive-19",
+      model: "Superdrive 19",
+      src: "https://eastonarchery.com/arrows_/superdrive-19/",
+      rows: [
+        [330, 8.3, 0.281, 33],
+        [380, 7.8, 0.278, 32],
+        [460, 6.9, 0.273, 31],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-superdrive-25",
+      model: "Superdrive 25",
+      src: "https://eastonarchery.com/arrows_/superdrive-25/",
+      rows: [[290, 7.8, 0.396, 32]],
+      tolerance: "0.002",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-superdrive-27",
+      model: "Superdrive 27",
+      src: "https://eastonarchery.com/arrows_/superdrive-27/",
+      rows: [[280, 9, 0.42, 34]],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-vector-arrow",
+      model: "Vector",
+      src: "https://eastonarchery.com/arrows_/vector-arrow/",
+      rows: [
+        [600, 7.6, 0.228, 32],
+        [800, 6.2, 0.219, 31],
+        [1000, 5.4, 0.214, 30],
+        [1200, 5.1, 0.211, 29],
+        [1400, 4.2, 0.206, 28],
+        [1600, 3.8, 0.202, 27.5],
+        [1800, 3.6, 0.2, 27],
+        [2000, 3.4, 0.198, 26.5],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-venture",
+      model: "Venture",
+      src: "https://eastonarchery.com/arrows_/venture/",
+      rows: [[600, 5.8, 0.268, 30.5]],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-x10-parallel-pro",
+      model: "4 mm X10 Parallel Pro",
+      src: "https://eastonarchery.com/arrows_/x10-parallel-pro/",
+      rows: [
+        [250, 10.8, 0.245, 34],
+        [300, 9.5, 0.236, 33.63],
+        [340, 8.9, 0.231, 33.63],
+        [380, 8.3, 0.227, 32.63],
+        [420, 7.8, 0.224, 32.63],
+        [470, 7.3, 0.22, 32.63],
+        [520, 7, 0.217, 31.6],
+        [570, 6.6, 0.215, 31.6],
+        [610, 7.3, 0.218, 31],
+        [660, 6.9, 0.215, 30.75],
+        [710, 6.5, 0.213, 30.5],
+        [810, 6.1, 0.209, 30],
+        [880, 5.9, 0.207, 29.5],
+        [1000, 5.5, 0.204, 29],
+        [1150, 5.5, 0.208, 28.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-x10-protour",
+      model: "X10 ProTour",
+      src: "https://eastonarchery.com/arrows_/x10-protour/",
+      rows: [
+        [340, 8.8, 0.213, 34],
+        [380, 8.4, 0.207, 34],
+        [420, 8, 0.202, 33.75],
+        [470, 7.6, 0.198, 33.75],
+        [520, 7.3, 0.194, 32],
+        [570, 6.9, 0.191, 31],
+        [620, 6.7, 0.188, 30],
+        [670, 6.5, 0.186, 29.75],
+        [720, 6.2, 0.183, 29.75],
+        [770, 6, 0.181, 29],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      taper: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-x10",
+      model: "X10",
+      src: "https://eastonarchery.com/arrows_/x10/",
+      rows: [
+        [325, 9.2, 0.221, 34.25],
+        [350, 8.8, 0.218, 34],
+        [380, 8.9, 0.215, 33.75],
+        [410, 8.5, 0.212, 33.75],
+        [450, 8.1, 0.209, 33.5],
+        [500, 7.8, 0.206, 32],
+        [550, 7.5, 0.203, 31],
+        [600, 7, 0.2, 30],
+        [650, 6.8, 0.197, 29],
+        [700, 6.7, 0.194, 29],
+        [750, 6.4, 0.191, 29],
+        [830, 6.2, 0.188, 28.5],
+        [900, 5.8, 0.185, 28],
+        [1000, 5.3, 0.182, 28],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      taper: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-x10_3-2_mm_parallel_pro",
+      model: "3.2 mm X10 Parallel Pro",
+      src: "https://eastonarchery.com/arrows_/x10_3-2_mm_parallel_pro/",
+      rows: [
+        [340, 10, 0.215, 34],
+        [380, 9.3, 0.209, 33.75],
+        [420, 8.9, 0.207, 33.5],
+        [460, 8.5, 0.203, 33.25],
+        [500, 8, 0.2, 33],
+        [550, 7.6, 0.197, 32.5],
+        [600, 7.3, 0.194, 32],
+        [650, 7, 0.191, 31.5],
+        [700, 6.8, 0.187, 31],
+        [750, 6.5, 0.186, 30.5],
+        [800, 6, 0.181, 29.5],
+        [900, 5.8, 0.18, 29.5],
+        [1000, 5.5, 0.177, 29],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-x4",
+      model: "X4 Match Grade & Standard",
+      src: "https://eastonarchery.com/arrows_/x4/",
+      rows: [
+        [340, 8.3, 0.234, 33.25],
+        [400, 7.6, 0.229, 33],
+        [450, 7.2, 0.2295, 32.75],
+        [500, 6.7, 0.2233, 32.5],
+        [550, 6.3, 0.2224, 32.25],
+        [600, 6.3, 0.2196, 32],
+        [650, 6, 0.2183, 31.75],
+        [700, 5.5, 0.213, 31.5],
+        [750, 5.4, 0.214, 31.25],
+        [800, 5.1, 0.2109, 31],
+        [850, 5.1, 0.2097, 30.75],
+        [900, 5, 0.2112, 30.5],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-x7-eclipse",
+      model: "X7 Eclipse",
+      src: "https://eastonarchery.com/arrows_/x7-eclipse/",
+      rows: [
+        [272, 11.5, 0.414, 34.75, "2613"],
+        [329, 10.3, 0.398, 34.5, "2512"],
+        [348, 9.6, 0.396, 34.5, "2511"],
+        [372, 10.5, 0.372, 34, "2413"],
+        [431, 10.4, 0.348, 33.38, "2214"],
+        [464, 9.9, 0.344, 33.5, "2213"],
+        [505, 8.8, 0.345, 32.5, "2212"],
+        [511, 9.9, 0.328, 32.5, "2114"],
+        [584, 9.6, 0.314, 31.63, "2014"],
+        [663, 9.3, 0.3, 30.88, "1914"],
+        [804, 8.6, 0.284, 29.88, "1814"],
+        [967, 8.1, 0.268, 29.38, "1714"],
+        [1157, 7.7, 0.251, 28.25, "1614"],
+        [1384, 6.8, 0.244, 26.5, "1514"],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      alloy: true,
+      minimum: true,
+      sixPack: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-xx75-autumn-orange-fmj-limited-edition",
+      model: "6 mm Autumn Orange FMJ Limited Edition",
+      src: "https://eastonarchery.com/arrows_/xx75-autumn-orange-fmj-limited-edition/",
+      rows: [
+        [470, 8.8, 0.277, 31],
+        [390, 9.7, 0.281, 31.5],
+        [320, 10.6, 0.287, 32],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-xx75-genesis",
+      model: "XX75 GENESIS",
+      src: "https://eastonarchery.com/arrows_/xx75-genesis/",
+      rows: [[595, 12.2, 0.282, 30, "1820"]],
+      tolerance: "0.005",
+      inOD: true,
+      alloy: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-xx75-jazz",
+      model: "XX75 JAZZ",
+      src: "https://eastonarchery.com/arrows_/xx75-jazz/",
+      rows: [
+        [567, 10.6, 0.312, 32, "2016"],
+        [627, 10, 0.297, 31, "1916"],
+        [759, 9.3, 0.281, 30, "1816"],
+        [882, 9, 0.266, 29, "1716"],
+        [1082, 8.4, 0.25, 28.5, "1616"],
+        [1405, 7.3, 0.234, 27.5, "1516"],
+        [1685, 7.2, 0.219, 27, "1416"],
+        [2501, 5.9, 0.197, 26.5, "1214"],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+      alloy: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-xx75-platinum-plus",
+      model: "XX75 PLATINUM PLUS",
+      src: "https://eastonarchery.com/arrows_/xx75-platinum-plus/",
+      rows: [
+        [464, 9.8, 0.344, 30.5, "2213"],
+        [513, 9.9, 0.328, 30, "2114"],
+        [537, 10.6, 0.312, 31, "2016"],
+        [616, 9, 0.313, 32, "2013"],
+        [627, 10, 0.297, 30, "1916"],
+        [738, 8.3, 0.298, 31, "1913"],
+        [759, 9.3, 0.281, 29, "1816"],
+        [882, 9, 0.266, 29, "1716"],
+        [1082, 8.4, 0.25, 27.5, "1616"],
+        [1405, 7.3, 0.234, 26.75, "1516"],
+        [1685, 7.2, 0.219, 26.25, "1416"],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      alloy: true,
+      minimum: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-xx75-tribute",
+      model: "XX75 TRIBUTE",
+      src: "https://eastonarchery.com/arrows_/xx75-tribute/",
+      rows: [
+        [2501, 5.9, 0.197, 26.5, "1214"],
+        [2036, 5.9, 0.216, 26, "1413"],
+        [1684, 7.4, 0.219, 27.5, "1416"],
+        [1403, 7.3, 0.234, 28, "1516"],
+        [1079, 8.4, 0.25, 29, "1616"],
+        [880, 9, 0.266, 29, "1716"],
+        [756, 9.3, 0.281, 30, "1816"],
+        [623, 10, 0.297, 31, "1916"],
+        [531, 10.6, 0.312, 32, "2016"],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+      alloy: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-legendary-x23",
+      model: "X23",
+      src: "https://eastonarchery.com/wp-content/uploads/2026/03/Easton-2026.pdf#page=7",
+      rows: [
+        [429, 9.5, 0.363, 31.75, "2312"],
+        [397, 10.8, 0.357, 32.25, "2314"],
+        [348, 11.8, 0.365, 32.6, "2315"],
+        [304, 13.7, 0.365, 32.75, "2318"],
+      ],
+      inOD: true,
+      alloy: true,
+      minimum: true,
+      tolerance: "0.001",
+    },
+    {
+      brand: "Easton",
+      id: "ea-x27",
+      model: "X27",
+      src: "https://eastonarchery.com/wp-content/uploads/2026/03/Easton-2026.pdf#page=7",
+      rows: [[267, 11.3, 0.42, 33, "2712"]],
+      inOD: true,
+      alloy: true,
+      minimum: true,
+      tolerance: "0.001",
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-focus-micro-diameter-arrows-and-shafts",
+      model: "Focus",
+      src: "https://blackeaglearrows.com/products/focus-micro-diameter-arrows-and-shafts",
+      rows: [
+        [250, 10.5, 0.245, 32],
+        [300, 9.7, 0.241, 32],
+        [350, 8.2, 0.23, 32],
+        [400, 7.6, 0.226, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-intrepid-36-pack-box",
+      model: "Intrepid",
+      src: "https://blackeaglearrows.com/products/intrepid-36-pack-box",
+      rows: [
+        [500, 8.3, 0.233, 32],
+        [600, 7.1, 0.226, 32],
+        [700, 6.4, 0.222, 32],
+        [800, 6, 0.218, 32],
+        [900, 5.3, 0.213, 32],
+        [1000, 5.1, 0.212, 32],
+        [1100, 4.8, 0.209, 32],
+        [1200, 5.1, 0.211, 32],
+        [1300, 4.9, 0.209, 32],
+        [1400, 4.8, 0.208, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-new-carnivore-arrows-and-shafts",
+      model: "Carnivore",
+      src: "https://blackeaglearrows.com/products/new-carnivore-arrows-and-shafts",
+      rows: [
+        [250, 9.7, 0.303, 32],
+        [300, 8.5, 0.296, 32],
+        [350, 7.5, 0.291, 32],
+        [400, 6.8, 0.287, 32],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-new-deep-impact-arrows-and-shafts",
+      model: "Deep Impact",
+      src: "https://blackeaglearrows.com/products/new-deep-impact-arrows-and-shafts",
+      rows: [
+        [300, 11, 0.248, 32],
+        [350, 9.6, 0.24, 32],
+        [400, 8.6, 0.233, 32],
+        [500, 7.6, 0.228, 32],
+        [600, 7, 0.223, 32],
+        [700, 6.3, 0.218, 32],
+        [800, 5.8, 0.213, 32],
+        [900, 5.2, 0.209, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      archive: {
+        source: "https://jvd-archery.com/Files/Images/Brands/Catalogues/2024%20Catalog%20Black%20Eagle%20Arrows.pdf#page=14",
+        spines: [500, 600, 700, 800, 900],
+        year: 2024,
+        tolerance: "0.001 / 0.003",
+      },
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-outlaw-fletched-crested-arrows",
+      model: "Outlaw Crested",
+      src: "https://blackeaglearrows.com/products/outlaw-fletched-crested-arrows",
+      rows: [
+        [300, 9.1, 0.3, 32],
+        [350, 8.6, 0.297, 32],
+        [400, 8.1, 0.294, 32],
+        [500, 7.4, 0.285, 32],
+        [600, 6.8, 0.278, 32],
+        [700, 6.1, 0.275, 32],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-outlaw-shafts",
+      model: "Outlaw",
+      src: "https://blackeaglearrows.com/products/outlaw-shafts",
+      rows: [
+        [300, 9.1, 0.3, 32],
+        [350, 8.6, 0.297, 32],
+        [400, 8.1, 0.294, 32],
+        [500, 7.4, 0.285, 32],
+        [600, 6.8, 0.278, 32],
+        [700, 6.1, 0.275, 32],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-ps25-premium-signature-series",
+      model: "PS25 Premium Signature",
+      src: "https://blackeaglearrows.com/products/ps25-premium-signature-series",
+      rows: [
+        [250, 8.8, 0.386, 32],
+        [300, 8.2, 0.383, 32],
+        [350, 7.7, 0.381, 32],
+        [400, 7.2, 0.379, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-ps27-super-x-premium-signature-series",
+      model: "PS27 Super X",
+      src: "https://blackeaglearrows.com/products/ps27-super-x-premium-signature-series",
+      rows: [
+        [300, 9.6, 0.42, 32],
+        [350, 9.4, 0.417, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-rampage-fletched-arrows",
+      model: "Rampage",
+      src: "https://blackeaglearrows.com/products/rampage-fletched-arrows",
+      rows: [
+        [150, 16, 0.307, 32],
+        [200, 12.8, 0.285, 32],
+        [250, 10.7, 0.276, 32],
+        [300, 8.7, 0.264, 32],
+        [350, 8.2, 0.261, 32],
+        [400, 7, 0.253, 32],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-renegade-shafts",
+      model: "Renegade",
+      src: "https://blackeaglearrows.com/products/renegade-shafts",
+      rows: [
+        [250, 10.8, 0.28, 32.5],
+        [300, 10, 0.275, 32.5],
+        [350, 8.7, 0.267, 32.5],
+        [400, 8, 0.263, 32.5],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-spartan-fletched-arrows",
+      model: "Spartan",
+      src: "https://blackeaglearrows.com/products/spartan-fletched-arrows",
+      rows: [
+        [200, 11.6, 0.297, 32],
+        [250, 10, 0.289, 32],
+        [300, 9, 0.282, 32],
+        [350, 8, 0.276, 32],
+        [400, 7.2, 0.272, 32],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-talon-crested-hunting-arrows-and-shafts",
+      model: "Talon Crested",
+      src: "https://blackeaglearrows.com/products/talon-crested-hunting-arrows-and-shafts",
+      rows: [
+        [300, 9.3, 0.298, 32],
+        [350, 8.1, 0.293, 32],
+        [400, 7.6, 0.291, 32],
+        [500, 6.8, 0.286, 32],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-tier-one-5-7-mm-dsa-arrows-and-shafts",
+      model: "Tier One 5.7 mm DSA",
+      src: "https://blackeaglearrows.com/products/tier-one-5-7-mm-dsa-arrows-and-shafts",
+      rows: [
+        [200, 10.5, 0.291, 32],
+        [250, 8.7, 0.282, 32],
+        [300, 7.8, 0.275, 32],
+        [350, 7.3, 0.272, 32],
+        [400, 6.7, 0.269, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-tier-one-5mm-dsa-arrows-and-shafts",
+      model: "Tier One 5 mm DSA",
+      src: "https://blackeaglearrows.com/products/tier-one-5mm-dsa-arrows-and-shafts",
+      rows: [
+        [200, 9.8, 0.27, 32],
+        [250, 8.7, 0.265, 32],
+        [300, 8.1, 0.26, 32],
+        [350, 7.2, 0.255, 32],
+        [400, 6.5, 0.251, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-vintage-traditional-shafts",
+      model: "Vintage Traditional",
+      src: "https://blackeaglearrows.com/products/vintage-traditional-shafts",
+      rows: [
+        [350, 9.8, 0.303, 34],
+        [400, 9.2, 0.301, 34],
+        [500, 8.5, 0.297, 34],
+        [600, 7.9, 0.293, 34],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-x-impact-fletched-arrows",
+      model: "X Impact",
+      src: "https://blackeaglearrows.com/products/x-impact-fletched-arrows",
+      rows: [
+        [200, 11, 0.256, 32],
+        [250, 9.5, 0.24, 32],
+        [300, 8.1, 0.231, 32],
+        [350, 7.4, 0.228, 32],
+        [400, 6.7, 0.221, 32],
+        [500, 5.8, 0.214, 32],
+        [600, 5.8, 0.214, 32],
+        [700, 5.9, 0.215, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      archive: {
+        source: "https://jvd-archery.com/Files/Images/Brands/Catalogues/2024%20Catalog%20Black%20Eagle%20Arrows.pdf#page=15",
+        spines: [600, 700],
+        year: 2024,
+      },
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-elite-xt",
+      model: "Elite XT",
+      src: "https://www.pandarusarchery.com/elite-xt",
+      rows: [
+        [350, 10.5, 5.57, 32],
+        [400, 9.69, 5.43, 32],
+        [450, 8.96, 5.31, 32],
+        [500, 8.62, 5.2, 32],
+        [550, 8.15, 5.11, 32],
+        [600, 7.76, 5.02, 32],
+        [650, 7.47, 4.96, 31],
+        [700, 7, 4.87, 31],
+        [750, 6.96, 4.84, 31],
+        [800, 6.57, 4.8, 31],
+        [850, 6.53, 4.77, 30],
+        [900, 6.42, 4.72, 30],
+        [950, 6.14, 4.67, 30],
+        [1000, 5.89, 4.64, 30],
+      ],
+      tolerance: "0.0015",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-elite-ca390",
+      model: "Elite CA390",
+      src: "https://www.pandarusarchery.com/elite-ca390",
+      rows: [
+        [350, 10.87, null, 32],
+        [400, 9.81, 5.88, 32],
+        [450, 9.13, 5.77, 32],
+        [500, 8.66, 5.68, 32],
+        [550, 8.28, 5.61, 32],
+        [600, 7.81, 5.52, 31],
+        [650, 7.56, 5.46, 31],
+        [700, 7.1, 5.4, 31],
+        [750, 6.93, 5.39, 31],
+        [800, 6.75, 5.32, 31],
+        [850, 6.5, 5.3, 30],
+        [900, 6.19, 5.23, 30],
+        [1000, 5.94, 5.17, 30],
+      ],
+      tolerance: "0.002",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-precision",
+      model: "Precision",
+      src: "https://www.pandarusarchery.com/precision",
+      rows: [
+        [300, 8.35, 7.5, 32],
+        [350, 7.77, 7.4, 32],
+        [400, 7.3, 7.35, 32],
+        [500, 5.86, 7.12, 32],
+        [600, 5.3, 7.06, 32],
+        [700, 4.73, 6.96, 32],
+        [800, 4.4, 6.9, 32],
+      ],
+      tolerance: "0.003",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-infinity4d2a3aac",
+      model: "Infinity",
+      src: "https://www.pandarusarchery.com/infinity4d2a3aac",
+      rows: [
+        [350, 10.1, 6.2, 32],
+        [400, 9.5, 6.12, 32],
+        [500, 8.1, 5.91, 32],
+        [600, 7.2, 5.75, 32],
+        [700, 6.6, 5.62, 32],
+        [800, 6.15, 5.55, 32],
+        [900, 6, 5.5, 30],
+        [1000, 5.48, 5.4, 30],
+        [1100, 5, 5.3, 28],
+        [1200, 4.66, 5.26, 28],
+        [1300, 4.23, 5.15, 28],
+        [1400, 4, 5.1, 28],
+        [1500, 3.8, 5.06, 28],
+      ],
+      tolerance: "0.003",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-versus",
+      model: "Versus",
+      src: "https://www.pandarusarchery.com/versus",
+      rows: [
+        [300, 6.87, null, 32],
+        [350, 6.75, null, 32],
+        [400, 5.75, null, 32],
+        [450, 5.31, null, 32],
+      ],
+      tolerance: "0.0015",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-alpha-x",
+      model: "Alpha X",
+      src: "https://www.pandarusarchery.com/alpha-x",
+      rows: [
+        [300, 8.35, 7.5, 30],
+        [350, 7.77, 7.4, 30],
+        [400, 7.3, 7.35, 30],
+        [500, 5.86, 7.12, 30],
+        [600, 5.3, 7.06, 30],
+        [700, 4.73, 6.96, 30],
+        [800, 4.4, 6.9, 30],
+      ],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-alpha-xt",
+      model: "Alpha XT",
+      src: "https://www.pandarusarchery.com/alpha-xt",
+      rows: [
+        [350, 10.1, 6.2, 30],
+        [400, 9.5, 6.12, 30],
+        [500, 8.1, 5.91, 30],
+        [600, 7.2, 5.75, 30],
+        [700, 6.6, 5.62, 30],
+        [800, 6.15, 5.55, 30],
+        [900, 6, 5.5, 30],
+        [1000, 5.48, 5.4, 30],
+      ],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Pandarus",
+      id: "pan-ice-pointee77bb06",
+      model: "Icepoint Silver",
+      src: "https://www.pandarusarchery.com/ice-pointee77bb06",
+      rows: [
+        [350, 9.15, 5.45, 32],
+        [400, 9, 5.4, 32],
+        [450, 8.56, 5.32, 32],
+        [500, 7.93, 5.2, 32],
+        [550, 7.31, 5.07, 32],
+        [600, 6.9, 4.98, 32],
+        [650, 6.5, 4.9, 31],
+        [700, 6.16, 4.83, 31],
+        [750, 5.85, 4.76, 31],
+        [800, 5.56, 4.7, 31],
+        [850, 5.12, 4.64, 30],
+        [900, 5.12, 4.6, 30],
+        [950, 4.93, 4.55, 30],
+        [1000, 4.68, 4.44, 30],
+      ],
+      tolerance: "0.003",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-30x-pro",
+      model: "30X Pro",
+      src: "https://goldtip.com/products/30x-pro",
+      rows: [[150, 8.5, 0.399, 32]],
+      tolerance: "0.001",
+      inOD: true,
+      alias: "Ultralight",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-30x",
+      model: "30X",
+      src: "https://goldtip.com/products/30x",
+      rows: [[150, 8.5, 0.399, 32]],
+      tolerance: "0.0025",
+      inOD: true,
+      alias: "Ultralight",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-9-3-max-pro",
+      model: "Nine.3 Max Pro",
+      src: "https://goldtip.com/products/9-3-max-pro",
+      rows: [[250, 8.3, 0.365, 32]],
+      tolerance: "0.001",
+      inOD: true,
+      alias: "9.3 Max Pro",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-9-3-max",
+      model: "Nine.3 Max",
+      src: "https://goldtip.com/products/9-3-max",
+      rows: [[250, 8.3, 0.365, 32]],
+      tolerance: "0.0025",
+      inOD: true,
+      alias: "9.3 Max",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-airstrike-hunting-arrows",
+      model: "Airstrike",
+      src: "https://goldtip.com/products/airstrike-hunting-arrows",
+      rows: [
+        [400, 7.2, 0.254, 32],
+        [340, 7.8, 0.258, 32],
+        [300, 8.5, 0.262, 32],
+        [250, 9.6, 0.269, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-black-label-hunting-arrows",
+      model: "Black Label",
+      src: "https://goldtip.com/products/black-label-hunting-arrows",
+      rows: [
+        [400, 8.2, 0.295, 32],
+        [340, 8.9, 0.3, 32],
+        [300, 9.3, 0.302, 32],
+      ],
+      tolerance: "0.0025",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-black-label-quantum-hunting-arrows",
+      model: "Black Label Quantum",
+      src: "https://goldtip.com/products/black-label-quantum-hunting-arrows",
+      rows: [
+        [400, 7, 0.2525, 32],
+        [340, 7.7, 0.257, 32],
+        [300, 8.3, 0.2605, 32],
+        [250, 9.3, 0.268, 32],
+      ],
+      tolerance: "0.0025",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-force-f-o-c-hunting-arrows",
+      model: "Force F.O.C.",
+      src: "https://goldtip.com/products/force-f-o-c-hunting-arrows",
+      rows: [
+        [400, 7.4, 0.291, 30],
+        [340, 8.2, 0.296, 30],
+        [300, 8.8, 0.299, 32],
+        [250, 9.8, 0.304, 32],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-hunter-hunting-arrows",
+      model: "Hunter",
+      src: "https://goldtip.com/products/hunter-hunting-arrows",
+      rows: [
+        [500, 7.3, 0.291, 30],
+        [400, 8.2, 0.295, 32],
+        [340, 8.9, 0.3, 32],
+        [300, 9.3, 0.302, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-hunter-pro-hunting-arrows",
+      model: "Hunter Pro",
+      src: "https://goldtip.com/products/hunter-pro-hunting-arrows",
+      rows: [
+        [500, 7.3, 0.291, 30],
+        [400, 8.2, 0.295, 32],
+        [340, 8.9, 0.3, 32],
+        [300, 9.3, 0.302, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-hunter-xt-hunting-arrows",
+      model: "Hunter XT",
+      src: "https://goldtip.com/products/hunter-xt-hunting-arrows",
+      rows: [
+        [500, 7.3, 0.291, 30],
+        [400, 8.2, 0.295, 32],
+        [340, 8.9, 0.3, 32],
+        [300, 9.3, 0.302, 32],
+        [250, 10.6, 0.309, 32],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-kinetic-hunting-arrows",
+      model: "Kinetic",
+      src: "https://goldtip.com/products/kinetic-hunting-arrows",
+      rows: [
+        [500, 7.6, 0.258, 30],
+        [400, 9.5, 0.27, 32],
+        [340, 9.9, 0.272, 32],
+        [300, 10.4, 0.274, 32],
+        [200, 11.6, 0.282, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-kinetic-kaos-hunting-arrows",
+      model: "Kinetic Kaos",
+      src: "https://goldtip.com/products/kinetic-kaos-hunting-arrows",
+      rows: [
+        [500, 7.6, 0.258, 30],
+        [400, 9.5, 0.27, 32],
+        [340, 9.9, 0.272, 32],
+        [300, 10.4, 0.274, 32],
+        [200, 11.6, 0.282, 32],
+      ],
+      tolerance: "0.0025",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-pierce-hunting-arrows",
+      model: "Pierce",
+      src: "https://goldtip.com/products/pierce-hunting-arrows",
+      rows: [
+        [500, 6.6, 0.222, 30],
+        [400, 7.5, 0.229, 32],
+        [340, 8.3, 0.234, 32],
+        [300, 9.1, 0.24, 32],
+        [250, 9.8, 0.245, 32],
+        [600, null, null, null],
+        [700, null, null, null],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-pierce-lrt-hunting-arrows",
+      model: "Pierce LRT",
+      src: "https://goldtip.com/products/pierce-lrt-hunting-arrows",
+      rows: [
+        [500, 6.6, 0.222, 30],
+        [400, 7.5, 0.229, 32],
+        [340, 8.3, 0.234, 32],
+        [300, 9.1, 0.24, 32],
+        [250, 9.8, 0.245, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-pierce-platinum-hunting-arrows",
+      model: "Pierce Platinum",
+      src: "https://goldtip.com/products/pierce-platinum-hunting-arrows",
+      rows: [
+        [500, 6.6, 0.222, 30],
+        [400, 7.5, 0.229, 32],
+        [340, 8.3, 0.234, 32],
+        [300, 9.1, 0.24, 32],
+        [250, 9.8, 0.245, 32],
+        [600, null, null, null],
+        [700, null, null, null],
+      ],
+      tolerance: "0.0025",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-series-22-pro",
+      model: "Series 22 Pro",
+      src: "https://goldtip.com/products/series-22-pro",
+      rows: [[300, 7.3, 0.338, 32]],
+      tolerance: "0.001",
+      inOD: true,
+      alias: "Ultralight",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-series-22",
+      model: "Series 22",
+      src: "https://goldtip.com/products/series-22",
+      rows: [[300, 7.3, 0.338, 32]],
+      tolerance: "0.0025",
+      inOD: true,
+      alias: "Ultralight",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-ted-nugent-hunting-arrows",
+      model: "Ted Nugent",
+      src: "https://goldtip.com/products/ted-nugent-hunting-arrows",
+      rows: [
+        [500, 8.4, 0.297, 30],
+        [400, 9.3, 0.301, 32],
+        [300, 10.8, 0.313, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-ted-nugent-pink",
+      model: "Ted Nugent Pink",
+      src: "https://goldtip.com/products/ted-nugent-pink",
+      rows: [
+        [500, 8.4, 0.297, 30],
+        [400, 9.3, 0.301, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-traditional-classic-hunting-arrows",
+      model: "Traditional Classic",
+      src: "https://goldtip.com/products/traditional-classic-hunting-arrows",
+      rows: [
+        [600, 9.1, 0.269, 32],
+        [500, 10.2, 0.276, 32],
+        [400, 11.2, 0.282, 32],
+        [340, 12, 0.286, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+      retailSpecs: "https://www.guidefitter.com/goldtip/shop/traditional-classic-xt-arrows-204",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-traditional-classic-xt-hunting-arrows",
+      model: "Traditional Classic XT",
+      src: "https://goldtip.com/products/traditional-classic-xt-hunting-arrows",
+      rows: [
+        [600, 9.1, 0.269, 32],
+        [500, 10.2, 0.276, 32],
+        [400, 11.2, 0.282, 32],
+        [340, 12, 0.286, 32],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      retailSpecs: "https://www.guidefitter.com/goldtip/shop/traditional-classic-xt-arrows-204",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-traditional-hunting-arrows",
+      model: "Traditional",
+      src: "https://goldtip.com/products/traditional-hunting-arrows",
+      rows: [
+        [600, 7.8, 0.295, 30],
+        [500, 8.6, 0.3, 32],
+        [400, 9.3, 0.302, 32],
+        [340, 10.5, 0.308, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-traditional-xt-hunting-arrows",
+      model: "Traditional XT",
+      src: "https://goldtip.com/products/traditional-xt-hunting-arrows",
+      rows: [
+        [600, 7.8, 0.295, 30],
+        [500, 8.6, 0.3, 32],
+        [400, 9.3, 0.302, 32],
+        [340, 10.5, 0.308, 32],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-triple-x-pro",
+      model: "Triple X Pro",
+      src: "https://goldtip.com/products/triple-x-pro",
+      rows: [[100, 9.3, 0.421, 32]],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-triple-x",
+      model: "Triple X",
+      src: "https://goldtip.com/products/triple-x",
+      rows: [[100, 9.3, 0.421, 32]],
+      tolerance: "0.0025",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-twister-flu-flu-hunting-arrow",
+      model: "Twister Flu-Flu",
+      src: "https://goldtip.com/products/twister-flu-flu-hunting-arrow",
+      rows: [
+        [500, 7.6, 0.258, 30],
+        [400, 9.5, 0.27, 30],
+        [300, 10.4, 0.274, 30],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-velocity-hunting-arrows",
+      model: "Velocity",
+      src: "https://goldtip.com/products/velocity-hunting-arrows",
+      rows: [
+        [700, 5.4, 0.28, 30],
+        [600, 5.9, 0.283, 30],
+        [500, 6.3, 0.285, 30],
+        [400, 7.4, 0.291, 32],
+        [340, 8.2, 0.296, 32],
+        [300, 8.8, 0.299, 32],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-velocity-pro-hunting-arrows",
+      model: "Velocity Pro",
+      src: "https://goldtip.com/products/velocity-pro-hunting-arrows",
+      rows: [
+        [600, 5.9, 0.283, 30],
+        [500, 6.3, 0.285, 30],
+        [400, 7.4, 0.291, 32],
+        [340, 8.2, 0.296, 32],
+        [300, 8.8, 0.299, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-velocity-xt-hunting-arrows",
+      model: "Velocity XT",
+      src: "https://goldtip.com/products/velocity-xt-hunting-arrows",
+      rows: [
+        [600, 5.9, 0.283, 30],
+        [500, 6.3, 0.285, 30],
+        [400, 7.4, 0.291, 32],
+        [340, 8.2, 0.296, 32],
+        [300, 8.8, 0.299, 32],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-warrior-hunting-arrows",
+      model: "Warrior",
+      src: "https://goldtip.com/products/warrior-hunting-arrows",
+      rows: [
+        [700, 5.4, 0.28, 30.5],
+        [600, 5.7, 0.282, 30.5],
+        [500, 7.4, 0.29, 30.5],
+        [400, 8.2, 0.296, 32.5],
+        [340, 8.9, 0.3, 32.5],
+        [300, 9.3, null, 32.5],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+      retailSpecs: "https://archerypast.com/products/gold-tip-warrior-carbon-arrow-shafts",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-x-cutter-pro",
+      model: "X-Cutter Pro",
+      src: "https://goldtip.com/products/x-cutter-pro",
+      rows: [[250, 7.8, 0.38, 32]],
+      tolerance: "0.001",
+      inOD: true,
+      alias: "Ultralight",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-x-cutter",
+      model: "X-Cutter",
+      src: "https://goldtip.com/products/x-cutter",
+      rows: [[250, 7.8, 0.38, 32]],
+      tolerance: "0.0025",
+      inOD: true,
+      alias: "Ultralight",
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-cutdown",
+      model: "Cutdown",
+      src: "https://goldtip.com/products/cut-down-arrow",
+      rows: [
+        [500, 7.3, 0.291, 31],
+        [400, 8.2, 0.295, 31],
+        [340, 8.9, 0.3, 31],
+      ],
+      inOD: true,
+      min: 26,
+    },
+    {
+      brand: "Easton",
+      id: "ea-lightspeed",
+      model: "LightSpeed",
+      src: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Target_Catalog_email_web.pdf",
+      rows: [
+        [500, 6.5, 0.285, 31.5],
+        [400, 7.4, 0.293, 32],
+        [340, 8.2, 0.295, 32.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-lightspeed-3d",
+      model: "LightSpeed 3D",
+      src: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Target_Catalog_email_web.pdf",
+      rows: [
+        [500, 6.5, 0.285, 31.5],
+        [400, 7.4, 0.293, 32],
+        [340, 8.2, 0.295, 32.5],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      discontinued: true,
+      edition: 2018,
+    },
+    {
+      brand: "Easton",
+      id: "ea-full-bore",
+      model: "Full Bore",
+      src: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Target_Catalog_email_web.pdf",
+      rows: [
+        [270, 9, null, null],
+        [350, 8.4, null, null],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-fatboy",
+      model: "FatBoy",
+      src: "https://www.proluk.cz/fotky19931/Easton/Easton_Archery_2016.pdf#page=7",
+      rows: [
+        [500, 7.1, null, 31.5],
+        [400, 7.8, null, 32],
+        [340, 8.3, null, 33.25],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+      minimum: true,
+      edition: 2016,
+    },
+    {
+      brand: "Easton",
+      id: "ea-triumph",
+      model: "Triumph",
+      src: "https://www.proluk.cz/fotky19931/Easton/Easton_Archery_2016.pdf#page=7",
+      rows: [
+        [500, null, null, 30.25],
+        [450, null, null, 30.75],
+        [400, null, null, 31.25],
+        [350, null, null, 31.75],
+      ],
+      tolerance: "0.002",
+      inOD: true,
+      discontinued: true,
+      minimum: true,
+      edition: 2016,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5mm-bowfire",
+      model: "6.5 mm Bowfire",
+      src: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Hunting_Catalog__email_web.pdf",
+      rows: [
+        [480, 7.5, 0.29, 29.5],
+        [400, 8.5, 0.295, 31],
+        [330, 9.6, 0.301, 31.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+      edition: 2018,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6-5mm-flatline",
+      model: "6.5 mm Flatline",
+      src: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Hunting_Catalog__email_web.pdf",
+      rows: [
+        [500, 6.5, 0.295, 31.5],
+        [400, 7.4, 0.293, 32],
+        [340, 8.2, 0.295, 32.5],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6mm-ion",
+      model: "6 mm Ion",
+      src: "https://eastonarchery.com/wp-content/uploads/2018/10/2018_Hunting_Catalog__email_web.pdf",
+      rows: [
+        [600, 6.4, 0.269, 30.5],
+        [500, 7.3, 0.276, 30.75],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      discontinued: true,
+      edition: 2018,
+    },
+    {
+      brand: "Easton",
+      id: "ea-6mm-datorch",
+      model: "6 mm Da’Torch",
+      src: "https://media.mwstatic.com/productdocuments/arrow%20selection%20chart/319/easton_arrow_selection_chart.pdf#page=1",
+      rows: [
+        [480, 6.3, null, null],
+        [400, 7.2, null, null],
+        [330, 7.9, null, null],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-5mm-deep-six-xd",
+      model: "5 mm Deep Six XD",
+      src: "https://media.mwstatic.com/productdocuments/arrow%20selection%20chart/319/easton_arrow_selection_chart.pdf#page=1",
+      rows: [
+        [490, 8.1, null, null],
+        [400, 9, null, null],
+        [340, 9.5, null, null],
+        [295, 10.7, null, null],
+      ],
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Easton",
+      id: "ea-4mm-ac-injexion",
+      model: "4 mm A/C Injexion",
+      src: "https://image.sportsmansguide.com/image/outdoor/easton_pdf/51_hunt-sel-chart.pdf#page=1",
+      rows: [
+        [450, 8.6, null, null],
+        [390, 9.5, null, null],
+        [330, null, null, null],
+      ],
+      inOD: true,
+      discontinued: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-ps26",
+      model: "PS26 Premium Signature",
+      src: "https://jvd-archery.com/Files/Images/Brands/Catalogues/2024%20Catalog%20Black%20Eagle%20Arrows.pdf#page=17",
+      rows: [
+        [250, 9.6, 0.41, 32],
+        [300, 8.8, 0.408, 32],
+        [350, 8.5, 0.406, 32],
+        [400, 8.2, 0.404, 32],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      edition: 2024,
+    },
+    {
+      brand: "Elong",
+      id: "el-Elong-Outdoor-3.2mm-40T-High-Modulus-Carbon-Shaft-Carbon-Fiber-Shaft-Arrow-Shaft",
+      model: "IAN Aero 3.2 mm 40T",
+      src: "https://www.elongoutdoor.com/en/product/Elong-Outdoor-3.2mm-40T-High-Modulus-Carbon-Shaft-Carbon-Fiber-Shaft-Arrow-Shaft.html",
+      rows: [
+        [500, null, null, 32],
+        [600, null, null, 32],
+        [700, null, null, 32],
+        [800, null, null, 32],
+        [900, null, null, 32],
+        [1000, null, null, 32],
+      ],
+      tolerance: "0.001",
+      min: 26,
+    },
+    {
+      brand: "Elong",
+      id: "el-elong-archery-recruit-id-6.2mm-carbon-shaft",
+      model: "Recruit 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/elong-archery-recruit-id-6.2mm-carbon-shaft.html",
+      rows: [
+        [300, null, null, 34],
+        [350, null, null, 34],
+        [400, null, null, 34],
+        [500, null, null, 34],
+        [600, null, null, 34],
+        [700, null, null, 34],
+      ],
+      min: 22,
+    },
+    {
+      brand: "Elong",
+      id: "el-elong-numb-1-id-6.2mm-carbon-arrow-shaft",
+      model: "Numb-1 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/elong-numb-1-id-6.2mm-carbon-arrow-shaft.html",
+      rows: [
+        [300, null, null, 37],
+        [350, null, null, 37],
+        [400, null, null, 37],
+        [500, null, null, 37],
+        [600, null, null, 37],
+        [700, null, null, 37],
+      ],
+      tolerance: "0.003",
+      min: 22,
+    },
+    {
+      brand: "Elong",
+      id: "el-elong-outdoor-1k-carbon-fiber-arrow-shaft",
+      model: "1K Weave 5.8 / 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/elong-outdoor-1k-carbon-fiber-arrow-shaft.html",
+      rows: [
+        [250, null, null, 33],
+        [300, null, null, 33],
+        [340, null, null, 33],
+        [400, null, null, 33],
+        [500, null, null, 33],
+        [600, null, null, 33],
+      ],
+      tolerance: "0.001 / 0.003",
+      min: 26,
+    },
+    {
+      brand: "Elong",
+      id: "el-elong-outdoor-ian-id4.2mm-carbon-arrow-shaft",
+      model: "IAN 4.2 mm 30T",
+      src: "https://www.elongoutdoor.com/en/product/elong-outdoor-ian-id4.2mm-carbon-arrow-shaft.html",
+      rows: [
+        [300, null, null, 33],
+        [350, null, null, 33],
+        [400, null, null, 33],
+        [500, null, null, 33],
+        [600, null, null, 33],
+        [700, null, null, 33],
+        [800, null, null, 33],
+        [900, null, null, 33],
+        [1000, null, null, 33],
+        [1100, null, null, 33],
+      ],
+      tolerance: "0.001",
+      min: 26,
+    },
+    {
+      brand: "Elong",
+      id: "el-numb-1-6.2mm-3k-carbon-arrow-shaft",
+      model: "Numb-1 3K 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/numb-1-6.2mm-3k-carbon-arrow-shaft.html",
+      rows: [
+        [250, null, null, 32],
+        [300, null, null, 32],
+        [340, null, null, 32],
+        [400, null, null, 32],
+        [500, null, null, 32],
+        [600, null, null, 32],
+        [700, null, null, 32],
+      ],
+      tolerance: "0.001 / 0.003 / 0.006",
+    },
+    {
+      brand: "Elong",
+      id: "el-product-23-71",
+      model: "3K Woven 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/product-23-71.html",
+      rows: [
+        [250, null, null, 33],
+        [300, null, null, 33],
+        [350, null, null, 33],
+        [400, null, null, 33],
+        [500, null, null, 33],
+        [600, null, null, 33],
+        [700, null, null, 33],
+      ],
+      tolerance: "0.001 / 0.003 / 0.006",
+      min: 26,
+    },
+    {
+      brand: "Elong",
+      id: "el-4-2mm-SP300-900-Carbon-Arrows",
+      model: "Carbon 4.2 mm SP300–900",
+      src: "https://www.elongoutdoor.com/en/product/4-2mm-SP300-900-Carbon-Arrows.html",
+      rows: [
+        [300, null, null, 32],
+        [400, 9.23, null, 32],
+        [500, 8.08, null, 32],
+        [600, 7.15, null, 32],
+        [700, 6.45, null, 32],
+        [800, 5.95, null, 32],
+        [900, 5.86, null, 32],
+      ],
+      min: 30,
+    },
+    {
+      brand: "Elong",
+      id: "el-6-2mm-SP340-Carbon-Arrow",
+      model: "Carbon 6.2 mm SP340",
+      src: "https://www.elongoutdoor.com/en/product/6-2mm-SP340-Carbon-Arrow.html",
+      rows: [[340, 7.87, null, 30]],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Elong",
+      id: "el-6-2mm-SP400-Carbon-Arrow",
+      model: "Carbon 6.2 mm SP400",
+      src: "https://www.elongoutdoor.com/en/product/6-2mm-SP400-Carbon-Arrow.html",
+      rows: [[400, 7.46, null, 30]],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Elong",
+      id: "el-SP600-Feather-Wood-Camo-Carbon-Arrows",
+      model: "Feather Wood Camo 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/SP600-Feather-Wood-Camo-Carbon-Arrows.html",
+      rows: [[600, 5.54, null, 30]],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Elong",
+      id: "el-Traditional-Feather-SP400-Yellow-Wood-Color-Carbon-Arrow",
+      model: "Traditional Yellow Wood 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/Traditional-Feather-SP400-Yellow-Wood-Color-Carbon-Arrow.html",
+      rows: [[400, 9.1, null, 30]],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Elong",
+      id: "el-wood-500",
+      model: "Wood Camo 6 mm SP500",
+      src: "https://www.elongoutdoor.com/en/product/SP500-Wood-Camo-Carbon-Hunting-Arrow.html",
+      rows: [[500, 6.26, null, 30]],
+      tolerance: "0.006",
+    },
+    {
+      brand: "Elong",
+      id: "el-4-2mm-SP600-Pure-Carbon-Arrow",
+      model: "Pure Carbon 4.2 mm SP600",
+      src: "https://www.elongoutdoor.com/en/product/4-2mm-SP600-Pure-Carbon-Arrow.html",
+      rows: [[600, null, null, 36]],
+      min: 22,
+    },
+    {
+      brand: "Elong",
+      id: "el-4-2mm-SP700-800-Carbon-Arrow",
+      model: "Carbon 4.2 mm SP700–800",
+      src: "https://www.elongoutdoor.com/en/product/4-2mm-SP700-800-Carbon-Arrow.html",
+      rows: [
+        [700, null, null, 30],
+        [800, null, null, 30],
+      ],
+    },
+    {
+      brand: "Elong",
+      id: "el-6-2-mm-SP340-Feather-Cabon-Arrow",
+      model: "Feather Carbon 6.2 mm SP340",
+      src: "https://www.elongoutdoor.com/en/product/6-2-mm-SP340-Feather-Cabon-Arrow.html",
+      rows: [[340, null, null, 30]],
+    },
+    {
+      brand: "Elong",
+      id: "el-6-2mm-SP-600-Carbon-Arrow",
+      model: "Carbon 6.2 mm SP600",
+      src: "https://www.elongoutdoor.com/en/product/6-2mm-SP-600-Carbon-Arrow.html",
+      rows: [[600, null, null, 30]],
+    },
+    {
+      brand: "Elong",
+      id: "el-SP400-Pink-Camo-Carbon-Arrows-for-Girls",
+      model: "Pink Camo 6.2 mm SP400",
+      src: "https://www.elongoutdoor.com/en/product/SP400-Pink-Camo-Carbon-Arrows-for-Girls.html",
+      rows: [[400, null, null, 30]],
+    },
+    {
+      brand: "Elong",
+      id: "el-product-42-374",
+      model: "Pink Camo Youth 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/product-42-374.html",
+      rows: [[600, null, null, 30]],
+    },
+    {
+      brand: "Elong",
+      id: "el-Wood-camo-pure-carbon-arrow-natural-stripe-feather",
+      model: "Wood Camo Natural Stripe 6.2 mm",
+      src: "https://www.elongoutdoor.com/en/product/Wood-camo-pure-carbon-arrow-natural-stripe-feather.html",
+      rows: [[600, null, null, 30]],
+    },
+    {
+      brand: "Accmos",
+      id: "ac-52",
+      model: "Pure Carbon 5.2 mm",
+      src: "https://intosaicommunity.net/products/12pc-custom-length-carbon-arrows-for-15-90-lb-compound-bow-i/212277700/",
+      rows: [
+        [300, 9.74, 6.96, 31],
+        [350, 8.68, 6.71, 31],
+        [400, 7.94, 6.63, 31],
+        [500, 7.16, 6.5, 31],
+        [600, 6.19, 6.33, 31],
+        [700, 5.55, 6.31, 31],
+      ],
+      tolerance: "0.003",
+      reseller: true,
+      min: 22,
+    },
+    {
+      brand: "Accmos",
+      id: "ac-32",
+      model: "Pure Carbon 3.2 mm",
+      src: "https://www.tradewheel.com/p/accmos-id-32-carbon-spine-350-1000-2006949/",
+      rows: [
+        [350, null, null, 32],
+        [400, null, null, 32],
+        [450, null, null, 32],
+        [500, null, null, 32],
+        [600, null, null, 32],
+        [700, null, null, 32],
+        [800, null, null, 32],
+        [900, null, null, 32],
+        [1000, null, null, 32],
+      ],
+      reseller: true,
+      min: 30,
+    },
+    {
+      brand: "Accmos",
+      id: "ac-3k",
+      model: "3K Carbon 6.2 mm",
+      src: "https://www.targeteer.co.nz/products/accmos-3k-carbon-arrow-tubes-33-inch-spine-200-500-for-archery-diy-hunting-shooting",
+      rows: [
+        [200, 12.52, 7.97, 31],
+        [250, 11.13, 7.85, 31],
+        [300, 9.94, 7.7, 33],
+        [350, 9.42, 7.6, 33],
+        [400, 8.52, 7.5, 33],
+        [500, 7.7, 7.32, 33],
+      ],
+      tolerance: "0.003",
+      reseller: true,
+      derived: [200, 250, 300, 350, 400],
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-instinct",
+      model: "Instinct (2024)",
+      src: "https://jvd-archery.com/Files/Images/Brands/Catalogues/2024%20Catalog%20Black%20Eagle%20Arrows.pdf",
+      rows: [
+        [350, 10.6, 0.248, 34],
+        [400, 9.4, 0.24, 34],
+        [500, 8.8, 0.236, 34],
+        [600, 7.9, 0.231, 34],
+      ],
+      tolerance: "0.005",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-talon24",
+      model: "Talon (2024)",
+      src: "https://jvd-archery.com/Files/Images/Brands/Catalogues/2024%20Catalog%20Black%20Eagle%20Arrows.pdf",
+      rows: [
+        [300, 9.2, 0.298, 32],
+        [350, 8, 0.293, 32],
+        [400, 7.5, 0.291, 32],
+        [500, 6.7, 0.286, 32],
+        [600, 5.7, 0.281, 32],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-zombie",
+      model: "Zombie Slayer",
+      src: "https://www.urbanarcherysupplies.com/black-eagle-zombie-slayer-shafts.html",
+      rows: [
+        [300, 9.2, 0.298, 32],
+        [350, 8, 0.293, 32],
+        [400, 7.5, 0.291, 32],
+        [500, 6.7, 0.286, 32],
+        [600, 5.7, 0.281, 32],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+      reseller: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-challenger",
+      model: "Challenger",
+      src: "https://jabbroadheads.weebly.com/uploads/1/6/1/6/16164390/black_eagle.pdf#page=8",
+      rows: [
+        [250, 8.6, 0.356, null],
+        [300, 7.9, 0.353, null],
+        [350, 7.4, 0.351, null],
+        [400, 6.9, 0.349, null],
+      ],
+      tolerance: "0.001 / 0.003",
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      id: "be-magnum",
+      model: "Magnum",
+      src: "https://www.thearcherycompany.com/shop/proddetail.asp?cat=169&prod=BEASM",
+      rows: [
+        [300, 7.9, 0.417, null],
+        [350, 7.4, 0.415, null],
+      ],
+      inOD: true,
+      reseller: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-ultra-pro",
+      model: "Ultralight Pro (2016)",
+      src: "https://www.bogensportwelt.de/detail_pdf/Kataloge2016/GOLD_TIP_Catalog_2016.pdf#page=28",
+      rows: [
+        [700, 5.4, 0.28, null],
+        [600, 5.9, 0.283, null],
+        [500, 6.3, 0.285, null],
+        [400, 7.4, 0.291, null],
+        [340, 8.2, 0.296, null],
+        [300, 8.8, 0.299, null],
+      ],
+      tolerance: "0.001",
+      inOD: true,
+      edition: 2016,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-ultra",
+      model: "Ultralight (2018–19)",
+      src: "https://www.scribd.com/document/411020478/20182019ArchersWishbookRetail-pdf",
+      rows: [
+        [700, 5.4, null, null],
+        [600, 5.9, null, null],
+        [500, 6.3, null, null],
+        [400, 7.4, null, null],
+        [340, 8.2, null, null],
+        [300, 8.8, null, null],
+      ],
+      tolerance: "0.003",
+      inOD: true,
+      reseller: true,
+    },
+    {
+      brand: "Gold Tip",
+      id: "gt-entrada",
+      model: "Ultralight Entrada (2018–19)",
+      src: "https://www.scribd.com/document/411020478/20182019ArchersWishbookRetail-pdf",
+      rows: [
+        [700, 5.4, null, null],
+        [600, 5.9, null, null],
+        [500, 6.3, null, null],
+        [400, 7.4, null, null],
+        [340, 8.2, null, null],
+        [300, 8.8, null, null],
+      ],
+      tolerance: "0.006",
+      inOD: true,
+      reseller: true,
     },
   ];
 
@@ -2071,7 +4800,7 @@
   }
   function shaftSelection(s) {
     const m = stock.get(s.shaftKey);
-    if (!m || woodMode(s) || s.values.sp !== m.sp || s.values.gpi !== m.gpi) return null;
+    if (!m || woodMode(s) || s.values.sp !== m.sp || (m.gpi != null && s.values.gpi !== m.gpi)) return null;
     if (s.state.bow === "Traditional" && s.trad.material !== (m.alloy ? "Aluminum" : "Carbon")) return null;
     return m;
   }
@@ -2097,7 +4826,114 @@
     input.replaceWith(wrap);
     wrap.append(input, suffix);
   }
+  function normShaft(s) {
+    return s
+      .normalize("NFD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+  const searchIndex = catalog.map((m) => ({
+    m,
+    label: normShaft(m.model),
+    text: normShaft(m.brand + " " + m.model + " " + (m.alias || "")),
+    sizes: m.rows.map(([sp, gpi, od, len, code]) => stock.get(m.id + "-" + (code || sp))),
+  }));
+  function clearSearch() {
+    $("dbSearch").value = "";
+    $("dbResults").replaceChildren();
+    $("dbResults").hidden = true;
+    $("hitCount").textContent = "";
+  }
+  function searchCatalog() {
+    const query = $("dbSearch").value.trim(),
+      out = $("dbResults");
+    const terms = query
+      .replace(/\b(?:spine|size|sp)\s*(?=\d)/gi, "")
+      .split(/\s+/)
+      .map(normShaft)
+      .filter(Boolean);
+    out.replaceChildren();
+    out.hidden = !terms.length;
+    $("hitCount").textContent = "";
+    if (!terms.length) return;
+    const hits = [];
+    for (const item of searchIndex) {
+      const rest = terms.filter(
+        (t) => !item.text.includes(t) || (/^\d{3,4}$/.test(t) && item.sizes.some((s) => t === String(s.sp) || t === s.code)),
+      );
+      const options = rest.length
+        ? item.sizes.filter((s) => rest.every((t) => t === String(s.sp) || t === normShaft(s.code || "")))
+        : item.sizes;
+      if (!options.length) continue;
+      const match = options.length === 1 ? options[0] : null;
+      const rank =
+        item.label === terms.join("")
+          ? 0
+          : match?.code && terms.includes(normShaft(match.code))
+            ? 1
+            : item.label.startsWith(terms[0])
+              ? 2
+              : 3;
+      hits.push({ m: item.m, match, rank, count: options.length });
+    }
+    hits.sort((a, b) => a.rank - b.rank || a.m.model.localeCompare(b.m.model, undefined, { numeric: true }));
+    $("hitCount").textContent = hits.length
+      ? hits.length + L(" kết quả", " results")
+      : L("Không tìm thấy. Thử tên dòng hoặc mã khác.", "No matches. Try another model or code.");
+    out.hidden = !hits.length;
+    for (const { m, match, count } of hits) {
+      const b = document.createElement("button"),
+        label = document.createElement("span"),
+        summary = document.createElement("small");
+      b.type = "button";
+      label.textContent = m.brand + " · " + m.model + (match?.code ? " · " + match.code : "");
+      summary.textContent = match
+        ? "Spine " + match.sp + (match.gpi == null ? L(" · Nhập GPI", " · Enter GPI") : " · " + match.gpi + " GPI")
+        : count + L(" cỡ", " sizes");
+      b.append(label, summary);
+      b.onclick = () => {
+        clearSearch();
+        $("make").value = m.brand;
+        fillSeries(match || m);
+        $(match ? "applySpec" : "size").focus();
+      };
+      out.append(b);
+    }
+    out.scrollTop = 0;
+  }
+  $("dbSearch").oninput = searchCatalog;
+  $("dbSearch").onkeydown = (e) => {
+    if (e.key === "Escape") clearSearch();
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      $("dbResults").firstElementChild?.click();
+    }
+    if (e.key === "ArrowDown" && $("dbResults").childElementCount) {
+      e.preventDefault();
+      $("dbResults").firstElementChild.focus();
+    }
+  };
+  $("dbResults").onkeydown = (e) => {
+    const next =
+      e.key === "ArrowUp"
+        ? e.target.previousElementSibling || $("dbSearch")
+        : e.key === "ArrowDown"
+          ? e.target.nextElementSibling
+          : null;
+    if (next) {
+      e.preventDefault();
+      next.focus();
+    }
+    if (e.key === "Escape") {
+      clearSearch();
+      $("dbSearch").focus();
+    }
+  };
+
   function setupBuilder() {
+    clearSearch();
+    $("dbSearch").placeholder = L("Tìm hãng, dòng, spine, mã", "Brand, model, spine, code");
+    $("dbSearch").setAttribute("aria-label", $("dbSearch").placeholder);
     const m = stock.get(shaftKey);
     const labels = {
       balanceTitle: L("Điểm cân bằng", "Balance point"),
@@ -2117,21 +4953,34 @@
     make.replaceChildren(new Option(L("Nhập tay", "Manual"), ""));
     for (const name of new Set(catalog.map((m) => m.brand))) make.add(new Option(name, name));
     make.value = m?.brand || "";
-    make.onchange = () => fillSeries();
-    $("series").onchange = () => fillSizes();
-    $("size").onchange = previewSpec;
+    make.onchange = () => {
+      clearSearch();
+      fillSeries();
+    };
+    $("series").onchange = () => {
+      clearSearch();
+      fillSizes();
+    };
+    $("size").onchange = () => {
+      clearSearch();
+      previewSpec();
+    };
     fillSeries(m);
   }
   $("jumpCatalog").onclick = () => {
     state.mode = "advanced";
     render();
-    $("make").focus({ preventScroll: true });
+    $("dbSearch").focus({ preventScroll: true });
     $("proShaft").scrollIntoView({ block: "start" });
   };
   function fillSeries(chosen) {
     const list = $("series");
     list.replaceChildren();
-    for (const m of catalog) if (m.brand === $("make").value) list.add(new Option(m.model, m.id));
+    const available = catalog.filter((m) => m.brand === $("make").value);
+    const first = available[0];
+    available.sort((a, b) => a.model.localeCompare(b.model, undefined, { numeric: true }));
+    for (const m of available) list.add(new Option(m.model, m.id));
+    if (first) list.value = first.id;
     if (chosen) list.value = chosen.id;
     list.disabled = !list.options.length;
     fillSizes(chosen);
@@ -2140,8 +4989,14 @@
     const list = $("size");
     list.replaceChildren();
     const options = [...stock.values()].filter((m) => m.id === $("series").value).sort((a, b) => a.sp - b.sp);
-    for (const m of options) list.add(new Option(m.sp + (m.code ? " · " + m.code : "") + " / " + m.gpi + " GPI", m.key));
-    const match = chosen || options.find((m) => m.sp === values.sp);
+    for (const m of options)
+      list.add(
+        new Option(
+          m.sp + (m.code ? " · " + m.code : "") + " / " + (m.gpi == null ? L("Nhập GPI", "Enter GPI") : m.gpi + " GPI"),
+          m.key,
+        ),
+      );
+    const match = chosen?.key ? chosen : options.length === 1 ? options[0] : options.find((m) => m.sp === values.sp);
     if (match) list.value = match.key;
     else if (options.length) {
       list.insertBefore(new Option(L("Chọn spine", "Select spine"), ""), list.firstChild);
@@ -2155,14 +5010,20 @@
       el = $("specInfo");
     $("applySpec").disabled = !m;
     el.replaceChildren();
+    $("applySpec").textContent = m && m.gpi == null ? L("Dùng spine", "Use spine") : L("Dùng thông số", "Use specs");
     if (!m) return;
     const od = m.inOD ? m.od * 25.4 : m.od;
-    const stockText = m.len ? (m.min ? m.min + "–" : m.reseller ? "≤ " : "") + m.len + " in" : "—";
+    const stockText = m.len
+      ? (m.min ? m.min + "–" : m.minimum ? "≥ " : m.brand === "Accmos" && !m.derived ? "≤ " : "") + m.len + " in"
+      : "—";
+    const estimated = m.derived?.includes(m.sp);
+    const archived = m.archive?.spines.includes(m.sp) ? m.archive : null;
+    const straightness = archived?.tolerance || m.tolerance;
     const spec = [
-      ["GPI", m.gpi],
-      [L("Đường kính ngoài", "Outer diameter"), od.toFixed(2) + " mm"],
+      ["GPI", m.gpi == null ? L("Nhập tay", "Manual") : (estimated ? "≈ " : "") + m.gpi],
+      [L("Đường kính ngoài", "Outer diameter"), m.od == null ? "—" : od.toFixed(2) + " mm"],
       [L("Dài nguyên bản", "Stock length"), stockText],
-      [L("Độ thẳng", "Straightness"), m.tolerance ? "±" + m.tolerance + " in" : "—"],
+      [L("Độ thẳng", "Straightness"), straightness ? "±" + straightness + " in" : "—"],
     ];
     const grid = document.createElement("div");
     grid.className = "specGrid";
@@ -2176,37 +5037,59 @@
       grid.append(field);
     }
     el.append(grid);
+    const archive = archived;
     const source = document.createElement("a");
-    source.href = m.src;
+    source.href = archive?.source || m.src;
     source.rel = "noopener noreferrer";
     source.target = "_blank";
     source.textContent = m.reseller
       ? L("Nguồn bán lẻ ↗", "Retail listing ↗")
       : L("Thông số hãng ↗", "Manufacturer specs ↗");
     el.append(source);
-    const note = document.createElement("span");
-    note.textContent = m.reseller
-      ? L(" · Đối chiếu mã và GPI trên thân tên trước khi dùng.", " · Check model and GPI on the shaft.")
-      : m.taper
-        ? L(" · Thân thuôn. Khối lượng sau cắt chỉ là ước tính.", " · Tapered shaft. Cut mass is approximate.")
-        : m.brand === "Easton" && m.len > 32
-          ? L(" · Hộp 6 có thể dài 32 in.", " · Six-packs may be 32 in.")
-          : "";
-    el.append(note);
+    if (m.retailSpecs) {
+      const details = source.cloneNode(false);
+      details.href = m.retailSpecs;
+      details.textContent = L("GPI từ nhà bán lẻ ↗", "Retail specs ↗");
+      el.append(" · ", details);
+    }
+    const notes = [];
+    const edition = archive?.year || m.edition;
+    if (edition) notes.push(L("Thông số theo catalogue năm ", "Specs from the ") + edition + L(".", " catalog."));
+    if (m.discontinued) notes.push(L("Hãng đã ngừng sản xuất dòng này.", "Discontinued by the manufacturer."));
+    if (m.reseller) notes.push(L("Kiểm tra mã và GPI trên thân tên trước khi dùng.", "Check model and GPI on the shaft."));
+    if (m.brand === "Easton" && m.len > 32 && !m.minimum && m.sixPack)
+      notes.push(L("Bộ 6 cây có thể dài 32 in.", "Six-packs may be 32 in."));
+    if (m.taper) notes.push(L("Thân thuôn. Khối lượng sau cắt chỉ là ước tính.", "Tapered shaft. Cut mass is approximate."));
+    if (estimated)
+      notes.push(
+        L(
+          "GPI ước tính bằng khối lượng thân chia cho chiều dài nguyên bản.",
+          "GPI estimated from uncut shaft weight and length.",
+        ),
+      );
+    if (m.gpi == null)
+      notes.push(
+        L(
+          "Chưa xác minh được GPI. Chọn Dùng spine rồi nhập GPI ghi trên thân tên hoặc bao bì.",
+          "GPI is unverified. Select Use spine, then enter the GPI printed on the shaft or package.",
+        ),
+      );
+    if (notes.length) el.append(" · " + notes.join(" "));
   }
   $("applySpec").onclick = () => {
     const m = stock.get($("size").value);
     if (!m) return;
     shaftKey = m.key;
     values.sp = m.sp;
-    values.gpi = m.gpi;
+    values.gpi = m.gpi ?? "";
     if (state.bow === "Traditional") {
       trad.material = m.alloy ? "Aluminum" : "Carbon";
       $("tr_material").value = trad.material;
     }
     $("sp").value = m.sp;
-    $("gpi").value = m.gpi;
+    $("gpi").value = values.gpi;
     calc();
+    if (m.gpi == null) $("gpi").focus();
   };
   $("detach").onclick = () => {
     shaftKey = "";
@@ -2221,21 +5104,29 @@
     $("proShaft").hidden = simple || woodMode(s);
     $("placeDetails").hidden = simple;
     $("chosenShaft").textContent = m
-      ? L("Đang dùng ", "Applied ") + m.name + " · " + m.sp
+      ? L("Đang dùng ", "Applied ") + m.name + " · " + m.sp + (m.gpi == null ? L(" · GPI nhập tay", " · Manual GPI") : "")
       : L("Điền tay hoặc chọn hãng để lấy spine và GPI.", "Enter manually or select a brand to fill spine and GPI.");
     $("detach").hidden = !m;
-    const checkLen = m?.len && values.cut !== "" && values.cut > m.len + 1e-8;
-    $("specWarning").textContent = checkLen
-      ? L(
-          "Chiều dài thân đã nhập vượt chiều dài nguyên bản của mẫu này.",
-          "Entered shaft length exceeds the listed stock length.",
-        )
-      : m && values.bal !== ""
-        ? L(
-            "Vẫn sử dụng điểm cân bằng đã nhập. Kiểm tra lại nếu đổi thân tên.",
-            "Using the entered balance point. Recheck it after changing shafts.",
-          )
-        : "";
+    const checkLen = m?.len && !m.minimum && (values.cut || values.al) > m.len + 1e-8;
+    $("specWarning").textContent =
+      m && m.gpi == null && values.gpi === ""
+        ? L("Nhập GPI của thân tên để tính khối lượng và FOC.", "Enter shaft GPI to calculate mass and FOC.")
+        : checkLen && values.cut === ""
+          ? L(
+              "Chiều dài tên vượt quá chiều dài thân nguyên bản. Nhập chiều dài riêng của thân để tính chính xác hơn.",
+              "Arrow length exceeds the stock shaft length. Enter the bare shaft length for a better estimate.",
+            )
+          : checkLen
+            ? L(
+                "Chiều dài thân đã nhập vượt chiều dài nguyên bản của mẫu này.",
+                "Entered shaft length exceeds the listed stock length.",
+              )
+            : m && values.bal !== ""
+              ? L(
+                  "Vẫn sử dụng điểm cân bằng đã nhập. Kiểm tra lại nếu đổi thân tên.",
+                  "Using the entered balance point. Recheck it after changing shafts.",
+                )
+              : "";
     for (const [id, value] of [
       ["vpos", 2],
       ["ipos", values.al],
@@ -2330,7 +5221,7 @@
       el.min = round(lo * units(d), 8);
       el.max = round(hi * units(d), 8);
       el.oninput = () => {
-        if (key === "sp" || key === "gpi") shaftKey = "";
+        if (key === "sp" || (key === "gpi" && stock.get(shaftKey)?.gpi != null)) shaftKey = "";
         values[key] = el.value === "" ? "" : el.valueAsNumber / units(d);
         calc();
       };
@@ -3648,7 +6539,7 @@
     requireValid(out.active === "" || out.profiles.some((p) => p.name === out.active));
     for (const { name, spine, gpi, material, shaftKey } of src.lib) {
       requireValid(validName(name) && contains(gpi, 2, 25) && ["", "Wood", "Bamboo"].includes(material));
-      requireValid(material ? contains(spine, 10, 150) && Number.isInteger(spine) : contains(spine, 150, 2000));
+      requireValid(material ? contains(spine, 10, 150) && Number.isInteger(spine) : contains(spine, 100, 2600));
       out.lib.push({ name, gpi, material, spine, shaftKey: stock.has(shaftKey) ? shaftKey : "" });
     }
     for (const [key, entries] of Object.entries(src.bare)) {
