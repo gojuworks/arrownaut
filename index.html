@@ -1799,6 +1799,98 @@
           font-size: 13px;
         }
       }
+
+      .tabChoices {
+        margin: 0 0 13px;
+        padding: 0;
+        border: none;
+        min-width: 0;
+      }
+      .tabChoices legend {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .tabChoices > div {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #tabSizes {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .tabChoices label {
+        position: relative;
+        cursor: pointer;
+        min-width: 0;
+      }
+      .tabChoices label span {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 2px;
+        min-height: 42px;
+        line-height: 1.35;
+        padding: 7px 2px;
+        background: var(--input);
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .tabChoices label span small {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      #barelab .tabChoices input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        min-height: 0;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
+        height: 100%;
+        width: 100%;
+      }
+      .tabChoices input:hover + span {
+        border-color: var(--accent);
+      }
+      .tabChoices input:checked + span {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--pane);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .tabChoices input:checked + span small {
+        color: var(--accent);
+      }
+      .tabChoices input:focus-visible + span {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #barelab #rulerWarning {
+        color: var(--accent);
+        margin: 10px 0;
+      }
+      #barelab #rulerStatus {
+        font-size: 12px;
+        color: var(--soft);
+        font-weight: 600;
+      }
+      #rulerPanelHead {
+        gap: 4px 10px;
+      }
+      #tabRuler {
+        font-family: inherit;
+      }
+      @media (max-width: 360px) {
+        .tabChoices label span small {
+          font-size: 11px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2124,11 +2216,20 @@
                 <div id="crawlTable"></div>
               </section>
               <section class="panel rulerPanel">
-                <div class="bbRow bbBetween">
+                <div id="rulerPanelHead" class="bbRow bbBetween">
                   <h3 id="rulerTitle"></h3>
-                  <span class="bbScale">mm</span>
+                  <span id="rulerStatus" role="status"></span>
                 </div>
                 <p id="rulerNote"></p>
+                <fieldset class="tabChoices">
+                  <legend id="tabSizeLabel"></legend>
+                  <div id="tabSizes"></div>
+                </fieldset>
+                <fieldset class="tabChoices">
+                  <legend id="tabStepLabel"></legend>
+                  <div id="tabSteps"></div>
+                </fieldset>
+                <p id="rulerWarning" role="status"></p>
                 <div class="rulerPreview"><svg id="tabRuler" viewBox="0 0 320 300" role="img"></svg></div>
                 <div class="bbRow bbBetween rulerOptions">
                   <span id="edgeLabel"></span>
@@ -7083,18 +7184,20 @@
       queryLabel: L("Cự ly cần tra (m)", "Look up distance (m)"),
       measuredLegend: L("Đã đo", "Measured"),
       estLegend: L("Ước tính", "Estimated"),
+      tabSizeLabel: L("Kích thước tab", "Tab size"),
+      tabStepLabel: L("Bước vạch", "Tick spacing"),
       rulerTitle: L("03 / THƯỚC ĐÁNH DẤU TAB", "03 / TAB MARKING TOOL"),
       rulerNote: L(
-        "Vạch 0 ở trên cùng. Các vạch màu ứng với mốc đã đo. Hình trên màn hình chỉ để xem trước.",
-        "Zero is at the top. Colored lines show measured marks. The screen preview is not to scale.",
+        "Đo từ vạch 0 ở mép trên. Vạch màu giữ đúng vị trí crawl đã đo, kể cả khi nằm giữa hai vạch chia.",
+        "Measure from zero at the top. Colored marks stay at the measured crawl, even between ticks.",
       ),
       edgeLabel: L("Cạnh đặt thước", "Ruler edge"),
       edgeL: L("Trái", "Left"),
       edgeR: L("Phải", "Right"),
       rulerPdf: L("Xuất thước PDF 1:1", "Export 1:1 PDF ruler"),
       rulerPrint: L(
-        "In trên giấy A4 ở tỷ lệ 100%. Tắt tùy chọn vừa trang. Đo lại đoạn chuẩn 50 mm trước khi chép vạch lên tab.",
-        "Print on A4 at 100%. Turn off Fit to page. Check the 50 mm reference before transferring marks to the tab.",
+        "Hình chỉ để xem trước. In A4 ở tỷ lệ 100%. Tắt tùy chọn vừa trang. Đo lại đoạn chuẩn 50 mm trước khi chép vạch lên tab.",
+        "Preview is not to scale. Print on A4 at 100%. Turn off Fit to page. Check the 50 mm reference before transferring marks to the tab.",
       ),
       tuneTitle: L("04 / GHI TUNING", "04 / RECORD TUNING"),
       dateLabel: L("Ngày", "Date"),
@@ -7333,7 +7436,82 @@
       $("crawlMsg").textContent = L("Đã xóa mốc", "Mark deleted") + sessionNote();
     }
   };
-  let rightEdge = false;
+  // A tab's working length and the division pitch are independent of measured crawl.
+  const tabLengths = Object.freeze({ S: 55, M: 60, L: 65, XL: 70 });
+  const tabSteps = [1, 1.5];
+  const defaultRuler = Object.freeze({ size: "M", step: 1, rightEdge: false });
+  function readRuler(src = defaultRuler) {
+    requireValid(
+      record(src) &&
+        typeof src.size === "string" &&
+        Object.hasOwn(tabLengths, src.size) &&
+        tabSteps.includes(src.step) &&
+        typeof src.rightEdge === "boolean",
+    );
+    return { size: src.size, step: src.step, rightEdge: src.rightEdge };
+  }
+  function tabSettings() {
+    return bucket().ruler || defaultRuler;
+  }
+  function rulerLayout() {
+    const { size, step, rightEdge } = tabSettings();
+    const length = tabLengths[size];
+    const ticks = Array.from({ length: Math.floor(length / step) + 1 }, (_, i) => ({
+      mm: i * step,
+      major: i % 10 === 0,
+      mid: i % 5 === 0,
+    }));
+    const points = bucket().points;
+    const marks = points.filter((p) => p.c <= length).sort((a, b) => a.c - b.c || a.d - b.d);
+    const outside = points.filter((p) => p.c > length);
+    return { size, length, step, rightEdge, ticks, marks, outside };
+  }
+  function updateRuler(change) {
+    if ($("records").disabled) return;
+    bucket().ruler = readRuler({ ...tabSettings(), ...change });
+    persist();
+    drawRuler();
+    $("pdfMsg").textContent = sessionNote().trim();
+  }
+  function fillTabControls() {
+    const group = (id, name, values, onChange) => {
+      const host = $(id);
+      for (const [value, title, sub] of values) {
+        const box = document.createElement("label"),
+          radio = document.createElement("input"),
+          face = document.createElement("span");
+        radio.type = "radio";
+        radio.name = name;
+        radio.value = value;
+        radio.onchange = () => {
+          if (radio.checked) onChange(value);
+        };
+        face.textContent = title;
+        if (sub) {
+          const small = document.createElement("small");
+          small.textContent = sub;
+          face.append(small);
+        }
+        box.append(radio, face);
+        host.append(box);
+      }
+    };
+    group(
+      "tabSizes",
+      "tabSize",
+      Object.entries(tabLengths).map(([size, mm]) => [size, size, mm + " mm"]),
+      (size) => updateRuler({ size }),
+    );
+    group(
+      "tabSteps",
+      "tabStep",
+      tabSteps.map((step) => [step, step + " mm"]),
+      (step) => updateRuler({ step }),
+    );
+  }
+  fillTabControls();
+  for (const side of ["L", "R"]) $("edge" + side).onclick = () => updateRuler({ rightEdge: side === "R" });
+
   function spread(values, lo, hi, gap) {
     const positions = [];
     let prev = lo - gap;
@@ -7349,13 +7527,27 @@
     return positions;
   }
   function drawRuler() {
-    const marks = bucket()
-      .points.slice()
-      .sort((a, b) => a.c - b.c || a.d - b.d);
+    const { size, length: max, step, rightEdge, ticks, marks, outside } = rulerLayout();
+    for (const input of $("tabSizes").querySelectorAll("input")) input.checked = input.value === size;
+    for (const input of $("tabSteps").querySelectorAll("input")) input.checked = +input.value === step;
+    $("rulerStatus").textContent = size + " · " + max + " mm · " + step + " mm";
+    $("tabRuler").setAttribute(
+      "aria-label",
+      L("Thước tab ", "Tab ruler ") + size + ", " + max + " mm, " + L("bước ", "spacing ") + step + " mm",
+    );
+    $("rulerWarning").textContent = outside.length
+      ? outside.length +
+        L(" mốc vượt ", " marks exceed ") +
+        max +
+        L(
+          " mm. Các mốc này vẫn có trên biểu đồ và được bỏ qua khi in.",
+          " mm. They stay on the chart and are omitted from the printout.",
+        )
+      : "";
     $("edgeL").setAttribute("aria-pressed", String(!rightEdge));
     $("edgeR").setAttribute("aria-pressed", String(rightEdge));
     $("rulerPdf").disabled = !marks.length;
-    const max = Math.min(100, Math.max(40, Math.ceil((marks.at(-1)?.c || 0) / 10) * 10));
+
     const x = (n) => (rightEdge ? 320 - n : n),
       y = (n) => 32 + (n * 233) / max,
       anchor = rightEdge ? "end" : "start";
@@ -7391,12 +7583,16 @@
       '<g transform="' +
       (rightEdge ? "translate(320 0) scale(-1 1)" : "translate(0 0)") +
       '"><path d="M62 18H154Q177 18 180 37L188 91Q189 113 175 122L165 130Q156 139 165 153L186 182Q197 198 189 220L174 257Q166 281 142 281H62Q53 281 53 270V30Q53 18 62 18Z" fill="var(--pane)" stroke="var(--edge)" stroke-width="2"/><path d="M65 25V273M75 25V273" stroke="var(--edge)" stroke-dasharray="4 4"/><circle cx="122" cy="144" r="26" fill="var(--input)" stroke="var(--edge)" stroke-width="5"/><circle cx="148" cy="56" r="7" fill="var(--input)" stroke="var(--edge)" stroke-width="3"/><circle cx="148" cy="226" r="7" fill="var(--input)" stroke="var(--edge)" stroke-width="3"/></g>';
-    const step = max > 75 ? 20 : 10;
-    for (let n = 0; n <= max; n++) {
-      const big = n % step === 0 || n === max;
-      svg += path(53, y(n), big ? 78 : n % 5 === 0 ? 70 : 61, y(n), "var(--muted)", big ? 1.4 : 0.7);
-      if (big && !(max > 75 && n !== max && max - n < 10))
-        svg += label(44, y(n) + 4, n, "var(--muted)", rightEdge ? "start" : "end");
+    svg += path(53, y(0), 53, y(max), "var(--muted)", 1);
+    svg += '<g id="rulerTicks">';
+    for (const { mm, major, mid } of ticks) {
+      svg += path(53, y(mm), major ? 78 : mid ? 70 : 61, y(mm), "var(--muted)", major ? 1.4 : 0.8);
+      if (major) svg += label(44, y(mm) + 4, mm, "var(--muted)", rightEdge ? "start" : "end");
+    }
+    svg += "</g>";
+    if (!ticks.some((t) => t.major && t.mm === max)) {
+      svg += label(44, y(max) + 4, max, "var(--muted)", rightEdge ? "start" : "end");
+      svg += path(48, y(max), 53, y(max), "var(--muted)", 1.2);
     }
     svg += label(44, 15, "mm", "var(--muted)", rightEdge ? "start" : "end");
     for (const p of marks) svg += path(52, y(p.c), 91, y(p.c), p.c === 0 ? "var(--okay)" : "var(--accent)", 2.4);
@@ -7419,11 +7615,6 @@
       svg += label(160, 295, L("Xem đủ các mốc trong PDF", "All marks appear in the PDF"), "var(--muted)", "middle", 10);
     $("tabRuler").innerHTML = svg;
   }
-  for (const side of ["L", "R"])
-    $("edge" + side).onclick = () => {
-      rightEdge = side === "R";
-      drawRuler();
-    };
 
   const logInputs = {
     date: "td",
@@ -7702,9 +7893,7 @@
   // A4 PDF, created locally. Captions use the browser's font for Unicode names.
   // The scale, marks and calibration lines are PDF paths, independent of screen DPI.
   function rulerPdfBlob() {
-    const points = bucket()
-      .points.slice()
-      .sort((a, b) => a.c - b.c || a.d - b.d);
+    const { size, length: tabLength, step, rightEdge, ticks, marks: points, outside } = rulerLayout();
     const count = Math.ceil(points.length / 18);
     if (!count) throw Error("No marks");
     const pt = (mm) => ((mm * 72) / 25.4).toFixed(5);
@@ -7726,20 +7915,32 @@
     }
     caption("ARROWNAUT     /     BAREBOW LAB     3.4", 17, 19, 3.55, 800, accent);
     caption(L("Thước đánh dấu tab", "Tab marking ruler"), 17, 33, 8, 800);
-    caption(db.active || L("Sổ chung", "General log"), 17, 43, 4.3, 650);
+    caption(db.active || L("Sổ chung", "General log"), 17, 43, 4.3, 650, 94);
+    caption(L("Cỡ tab", "Tab size"), 117, 44, 3, 600, gray);
     const tab = currentProfile()?.gear?.tabModel || "";
     caption(
       (rightEdge ? L("Cạnh phải", "Right edge") : L("Cạnh trái", "Left edge")) +
-        (tab ? "   ·   " + tab : "") +
         "   ·   " +
         points.length +
-        L(" mốc đã đo", " measured marks"),
+        L(" mốc đã đo", " measured marks") +
+        (tab ? "   ·   " + tab : ""),
       17,
       51,
       3.5,
       500,
       gray,
+      95,
     );
+    caption(L("Bước vạch", "Tick spacing"), 147, 44, 3, 600, gray);
+    if (outside.length)
+      caption(
+        outside.length + L(" mốc vượt chiều dài tab, xem lại trong biểu đồ.", " marks exceed the tab length. See the chart."),
+        17,
+        193,
+        3.25,
+        600,
+        accent,
+      );
     ctx.fillStyle = "#e5e9ed";
     ctx.fillRect(17, 56, 176, 0.3);
     caption(L("ĐỐI CHIẾU TỶ LỆ", "CHECK SCALE"), 17, 208, 3.6, 800, accent);
@@ -7784,8 +7985,8 @@
     );
     caption(
       L(
-        "Chỉ hiển thị các mốc đã đo. Point-on là mốc có crawl bằng 0 mm.",
-        "Only measured marks are shown. Point-on is the mark with zero crawl.",
+        "Các mốc crawl giữ nguyên vị trí đo, kể cả khi nằm giữa hai vạch chia.",
+        "Measured marks keep their exact positions, including those between ticks.",
       ),
       17,
       265,
@@ -7847,17 +8048,22 @@
           ") Tj ET\n";
       };
       text("1 : 1    /    A4", 169, 19, 10, true, rust);
+      text(size + " / " + tabLength + " mm", 117, 51, 11, true);
+      text(step + " mm", 147, 51, 11, true);
       text(page + 1 + " / " + count, 173, 282, 10, true, light);
       const start = 80;
       text("mm", rightEdge ? 185 : 18, 67, 9, true, light);
       text("m", rightEdge ? 79 : 119, 67, 9, true, light);
       text("Crawl", rightEdge ? 20 : 160, 67, 9, true, light);
-      line(x(30), start, x(30), start + 100, 0.24);
-      for (let n = 0; n <= 100; n++) {
-        const major = n % 10 === 0,
-          y = start + n;
-        line(x(30), y, x(major ? 43 : n % 5 === 0 ? 39 : 35), y, major ? 0.24 : 0.13, major ? dark : light);
-        if (major) text(n, rightEdge ? 185 : 18, y + 1, 9, major);
+      line(x(30), start, x(30), start + tabLength, 0.24);
+      for (const { mm, major, mid } of ticks) {
+        const y = start + mm;
+        line(x(30), y, x(major ? 43 : mid ? 39 : 35), y, major ? 0.24 : 0.13, major ? dark : light);
+        if (major) text(mm, rightEdge ? 185 : 18, y + 1, 9, true);
+      }
+      if (!ticks.some((t) => t.major && t.mm === tabLength)) {
+        line(x(28), start + tabLength, x(30), start + tabLength, 0.24);
+        text(tabLength, rightEdge ? 185 : 18, start + tabLength + 1, 9, true);
       }
       const labelY = spread(
         marks.map((p) => start + p.c),
@@ -7920,16 +8126,17 @@
   $("rulerPdf").onclick = () => {
     if ($("records").disabled || !bucket().points.length) return;
     try {
+      const { size, step, rightEdge } = tabSettings();
       const blob = rulerPdfBlob(),
         url = URL.createObjectURL(blob),
         a = document.createElement("a");
       a.href = url;
-      a.download = "arrownaut-tab-" + (rightEdge ? "right" : "left") + "-1to1.pdf";
+      a.download = "arrownaut-tab-" + size + "-" + step + "mm-" + (rightEdge ? "right" : "left") + "-1to1.pdf";
       document.body.append(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      $("pdfMsg").textContent = L("Đã tạo PDF từ các mốc đã lưu.", "PDF created from saved marks.");
+      $("pdfMsg").textContent = L("Đã tạo PDF cho tab ", "PDF created for tab ") + size + " · " + step + " mm.";
     } catch {
       $("pdfMsg").textContent = L("Không tạo được PDF. Vui lòng thử lại.", "Unable to create the PDF. Please try again.");
     }
@@ -8016,7 +8223,9 @@
     }
     const gear = draftGear();
     if (!gear || $("ps").value !== db.active || !leaveTune()) return;
+    const ruler = { ...tabSettings() };
     db.profiles.push({ name, setup: snapshot(), gear });
+    db.bare["profile:" + name] = { points: [], logs: [], ruler };
     db.active = name;
     persist();
     $("pn").value = "";
@@ -8180,7 +8389,7 @@
         .sort((a, b) => a.d - b.d);
       const logs = entries.logs.map(parseLog);
       requireValid(new Set(points.map((p) => p.d)).size === points.length && points.filter((p) => p.c === 0).length <= 1);
-      out.bare[key] = { points, logs };
+      out.bare[key] = { points, logs, ruler: readRuler(entries.ruler) };
     }
     return out;
   }
