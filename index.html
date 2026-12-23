@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10141c" />
     <meta name="description" content="ARROWNAUT Archery Lab — Arrow spine, arrow builder, FOC and performance calculator" />
-    <title>ARROWNAUT Archery Lab 3.2</title>
+    <title>ARROWNAUT Archery Lab 3.3</title>
     <link id="favicon" rel="icon" type="image/svg+xml" />
     <style>
       :root {
@@ -792,6 +792,362 @@
           grid-template-columns: 1fr;
         }
       }
+
+      .numberBox {
+        position: relative;
+        display: flex;
+        align-items: center;
+        margin-top: auto;
+      }
+      .numberBox input {
+        height: 46px;
+        padding-right: 54px;
+        appearance: textfield;
+        -moz-appearance: textfield;
+        font-variant-numeric: tabular-nums;
+      }
+      .numberBox input::-webkit-inner-spin-button {
+        appearance: none;
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .numberBox span {
+        position: absolute;
+        right: 12px;
+        font-size: 12px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .lineHead,
+      .balanceFig figcaption,
+      .balanceLegend,
+      #past > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .balanceFig {
+        margin: 12px 0 18px;
+        padding: 12px 14px;
+        background: var(--input);
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+      }
+      .balanceFig figcaption {
+        font-weight: 650;
+        font-size: 13px;
+      }
+      .balanceFig figcaption strong {
+        color: var(--accent);
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+      .balanceFig .diagram {
+        display: block;
+        margin: 3px 0 10px;
+      }
+      .balanceLegend {
+        justify-content: flex-start;
+        font-size: 11px;
+        color: var(--muted);
+        gap: 5px 14px;
+      }
+      .balanceLegend span:not(.noBalance)::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 6px;
+        background: currentColor;
+        border-radius: 50%;
+      }
+      .balanceLegend span.mainPoint::before {
+        background: var(--accent);
+      }
+      .balanceLegend span.approxPoint::before {
+        background: none;
+        box-shadow: inset 0 0 0 2px var(--soft);
+      }
+      #proShaft {
+        padding: 0 0 16px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--edge);
+      }
+      #proShaft .lineHead:first-child {
+        margin-bottom: 9px;
+      }
+      #proShaft select {
+        font-size: 14px;
+        padding-inline: 8px;
+      }
+      #applySpec {
+        align-self: end;
+        height: 46px;
+        font-size: 14px;
+        font-weight: 700;
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      #applySpec:disabled {
+        color: var(--muted);
+        border-color: var(--edge);
+      }
+      #specInfo {
+        font-size: 12px;
+        margin: 10px 0;
+        color: var(--muted);
+      }
+      .specGrid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 5px;
+        margin-bottom: 9px;
+      }
+      .specGrid small,
+      .specGrid strong {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .specGrid strong {
+        font-size: 13px;
+        color: var(--fg);
+      }
+      .specGrid small {
+        font-size: 11px;
+      }
+      #chosenShaft {
+        flex: 1;
+      }
+      .plain {
+        font-size: 12px;
+        padding: 5px 9px;
+        min-height: 34px;
+      }
+      #placeDetails {
+        font-size: 14px;
+      }
+      #slots {
+        margin-block: 16px;
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 9px;
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--pane);
+        border: 1px solid var(--edge);
+      }
+      .slot span {
+        font-size: 20px;
+        font-weight: 850;
+        text-align: center;
+        color: var(--accent);
+      }
+      .slot:nth-child(2) span {
+        color: var(--soft);
+      }
+      .slot input {
+        min-width: 0;
+        font-weight: 650;
+      }
+      .slot input::placeholder {
+        color: var(--muted);
+        opacity: 1;
+        font-weight: 500;
+      }
+      .slot button,
+      .compareActions button,
+      #past button {
+        font-size: 13px;
+      }
+      .compareActions {
+        margin-top: 0;
+      }
+      #compareBars {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+        gap: 10px;
+      }
+      #compareBars:not(:empty) {
+        margin-top: 20px;
+      }
+      .compareCard {
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        padding: 12px;
+        background: var(--pane);
+        font-size: 13px;
+      }
+      .barRow {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 8px;
+        --bar: var(--accent);
+      }
+      .barB {
+        --bar: var(--soft);
+      }
+      .barRow span {
+        font-weight: 750;
+        color: var(--bar);
+      }
+      .barRow b {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        min-width: 70px;
+        text-align: right;
+      }
+      .track {
+        height: 8px;
+        background: var(--edge);
+        border-radius: 5px;
+        position: relative;
+        flex: 1;
+      }
+      .track i {
+        position: absolute;
+        background: var(--bar);
+        border-radius: 5px;
+        height: 8px;
+      }
+      .track::after {
+        position: absolute;
+        content: "";
+        top: -2px;
+        height: 12px;
+        left: var(--zero);
+        width: 1px;
+        background: var(--muted);
+      }
+      #insight {
+        font-size: 14px;
+        color: var(--fg);
+      }
+      #past {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #past > div {
+        padding: 6px 0;
+        border-bottom: 1px solid var(--edge);
+      }
+      #past span {
+        overflow-wrap: anywhere;
+      }
+      #historyBlock {
+        padding: 12px 0 0;
+        font-size: 14px;
+      }
+      #compareText {
+        width: 100%;
+        background: var(--input);
+        color: var(--fg);
+      }
+      @media (max-width: 1000px) {
+        .specGrid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .slot {
+          grid-template-columns: 25px minmax(0, 1fr);
+          padding: 9px;
+        }
+        .slot button {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 560px) {
+        .balanceFig {
+          padding: 10px;
+        }
+        .numberBox input {
+          padding-right: 38px;
+        }
+        .numberBox span {
+          right: 8px;
+          font-size: 11px;
+        }
+        .catalogControls {
+          gap: 10px;
+        }
+        .catalogControls #seriesTitle {
+          margin-top: 0;
+        }
+        #slots {
+          grid-template-columns: 1fr;
+        }
+        .slot {
+          grid-template-columns: 22px minmax(0, 1fr) auto;
+          gap: 6px;
+        }
+        .slot button {
+          grid-column: auto;
+          padding: 6px;
+          font-size: 12px;
+        }
+        .compareActions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 7px;
+        }
+        .compareActions button {
+          font-size: 13px;
+          padding: 6px;
+        }
+        #compareBars {
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+        .barRow {
+          gap: 4px;
+          font-size: 11px;
+        }
+        .barRow b {
+          min-width: 0;
+        }
+        .compareCard {
+          padding: 8px;
+          font-size: 12px;
+        }
+        .balanceFig figcaption strong {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 380px) {
+        .catalogControls,
+        #compareBars {
+          grid-template-columns: 1fr;
+        }
+        .slot {
+          grid-template-columns: 22px minmax(0, 1fr);
+        }
+        .slot button {
+          grid-column: 1/-1;
+        }
+      }
+
+      #jumpCatalog {
+        margin-bottom: 15px;
+        color: var(--accent);
+        font-weight: 650;
+        min-height: 40px;
+      }
+      @media (max-width: 560px) {
+        .catalogControls {
+          grid-template-columns: 1fr;
+        }
+        .catalogControls #applySpec {
+          min-height: 42px;
+        }
+        .catalogControls select {
+          font-size: 16px !important;
+        }
+      }
     </style>
   </head>
   <body>
@@ -801,7 +1157,7 @@
           <img id="logo" class="logo" alt="ARROWNAUT astronaut and arrow logo" />
           <div>
             <div class="brand">ARROW<strong>NAUT</strong></div>
-            <div class="caps">ARCHERY LAB <span class="version">3.2</span></div>
+            <div class="caps">ARCHERY LAB <span class="version">3.3</span></div>
           </div>
         </div>
         <div class="toolbar">
@@ -885,19 +1241,66 @@
             </div>
             <div class="subtle">
               <p class="fine" id="builderHint"></p>
-              <svg class="diagram" viewBox="0 0 520 98" role="img" aria-label="Arrow anatomy illustration">
-                <rect x="60" y="45" width="380" height="10" rx="3" fill="#8294aa" />
-                <path d="M50 41h-22v18h22" fill="none" stroke="#8294aa" stroke-width="5" />
-                <path d="M55 45L78 18 150 18 172 45 M55 55L78 82 150 82 172 55" fill="#f28b49" />
-                <rect x="428" y="45" width="19" height="10" fill="#dbb479" />
-                <path d="M447 39L510 50 447 61Z" fill="#d7dbe1" />
-                <g fill="currentColor" font-size="13" opacity=".8">
-                  <text x="48" y="12">Nock / Vanes</text>
-                  <text x="242" y="32">Shaft</text>
-                  <text x="411" y="91">Insert / Point</text>
-                </g>
-              </svg>
+              <figure class="balanceFig" id="balanceFig">
+                <figcaption><span id="balanceTitle"></span><strong id="balanceValue"></strong></figcaption>
+                <svg class="diagram" viewBox="0 0 520 108" role="img" aria-labelledby="balanceTitle balanceLegend">
+                  <defs>
+                    <linearGradient id="tube" x1="0" x2="0" y1="0" y2="1">
+                      <stop stop-color="#cdd8e3" />
+                      <stop offset="1" stop-color="#6d8099" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M37 41L52 19Q64 15 102 25L131 41M37 51L52 73Q64 77 102 67L131 51" fill="var(--accent)" />
+                  <path d="M56 24L87 37M56 68L87 55" stroke="var(--panel)" stroke-width="4" />
+                  <rect x="28" y="41" width="439" height="10" fill="url(#tube)" rx="2" />
+                  <path d="M29 40H13L18 46L13 52H29" fill="var(--soft)" />
+                  <path d="M449 41h21v10h-21" fill="#d3b37b" />
+                  <path d="M470 36L511 46L470 56Z" fill="url(#tube)" />
+                  <path d="M18 92H470 M18 85V99M470 85V99" stroke="var(--muted)" stroke-width="1.4" />
+                  <path id="graduations" stroke="var(--muted)" />
+                  <path d="M244 18V99" stroke="var(--muted)" stroke-dasharray="5 4" stroke-width="2" />
+                  <g id="balanceMarker" visibility="hidden" fill="var(--accent)">
+                    <path d="M0 30V61" stroke="var(--accent)" stroke-width="3" />
+                    <path d="M-9 62H9L0 51Z" />
+                    <circle cy="46" r="6" stroke="var(--panel)" stroke-width="2" />
+                  </g>
+                  <g id="estimatedMarker" visibility="hidden" stroke="var(--soft)" stroke-width="3" fill="var(--panel)">
+                    <path d="M0 51V73" />
+                    <circle cy="73" r="5" />
+                  </g>
+                </svg>
+                <div class="balanceLegend" id="balanceLegend"></div>
+              </figure>
+              <button id="jumpCatalog" type="button" class="plain"></button>
+              <div id="proShaft" hidden>
+                <div class="lineHead"><strong id="dbTitle"></strong><small id="dbCount"></small></div>
+                <div class="grid catalogControls">
+                  <div class="field">
+                    <label for="make" id="makeTitle"></label
+                    ><select id="make"></select>
+                  </div>
+                  <div class="field">
+                    <label for="series" id="seriesTitle"></label
+                    ><select id="series"></select>
+                  </div>
+                  <div class="field">
+                    <label for="size">Spine</label
+                    ><select id="size"></select>
+                  </div>
+                  <button id="applySpec" type="button"></button>
+                </div>
+                <div id="specInfo"></div>
+                <div class="lineHead">
+                  <small id="chosenShaft" role="status"></small><button type="button" class="plain" id="detach"></button>
+                </div>
+                <p id="specWarning" class="fine warn"></p>
+              </div>
               <div class="grid" id="builder"></div>
+              <details id="placeDetails">
+                <summary id="placeTitle"></summary>
+                <p id="placeHint" class="fine"></p>
+                <div class="grid" id="positions"></div>
+              </details>
               <div class="massbar" id="massbar" aria-label="Arrow mass distribution"></div>
               <div class="legend" id="masslegend"></div>
             </div>
@@ -925,9 +1328,6 @@
             </div>
             <p id="status" role="status"></p>
             <p class="fine" id="basis"></p>
-            <a class="fine" id="chart" href="https://eastonarchery.com/targetshaftselector/" rel="noopener" target="_blank"
-              >Easton · Target Shaft Selector ↗</a
-            >
             <p id="warning" class="warn" role="status"></p>
             <div class="subtle" id="focAssessment" hidden></div>
             <h3 id="weightBreakdownTitle"></h3>
@@ -967,7 +1367,23 @@
         <section class="panel lab">
           <h2 id="ct"></h2>
           <p id="ch"></p>
-          <div class="actions"><button id="editA"></button><button id="editB"></button><button id="cc"></button></div>
+          <div class="grid" id="slots">
+            <div class="slot"><span>A</span><input maxlength="48" id="nameA" /><button id="editA"></button></div>
+            <div class="slot"><span>B</span><input maxlength="48" id="nameB" /><button id="editB"></button></div>
+          </div>
+          <div class="actions compareActions">
+            <button id="swap"></button><button id="dupA"></button><button id="dupB"></button><button id="copyTable"></button
+            ><button class="primary" id="exportPng"></button><button id="cc"></button>
+          </div>
+          <p id="compareMessage" class="fine" role="status"></p>
+          <textarea id="compareText" hidden rows="5" readonly></textarea>
+          <div id="compareBars"></div>
+          <p id="insight" class="subtle"></p>
+          <details id="historyBlock">
+            <summary id="pastTitle"></summary>
+            <div id="past"></div>
+          </details>
+
           <div tabindex="0" id="ctable"></div>
           <p class="fine" id="compareNote"></p>
         </section>
@@ -1078,6 +1494,9 @@
     ["nock", "Nock", "Nock weight", 8, 0, 100, 1, "weight", "builder"],
     ["vanes", "Tổng trọng lượng vanes / feathers", "Total vanes / feathers weight", 12, 0, 120, 1, "weight", "builder"],
     ["other", "Phụ kiện khác (collar, wrap...)", "Other components (collar, wrap...)", 0, 0, 200, 1, "weight", "builder"],
+    ["vpos", "Tâm cụm cánh", "Vane center", "", 0, 36, 0.01, "length", "positions"],
+    ["ipos", "Tâm insert / outsert", "Insert / outsert center", "", 0, 40, 0.01, "length", "positions"],
+    ["opos", "Tâm phụ kiện khác", "Other components’ center", "", 0, 36, 0.01, "length", "positions"],
     ["ibo", "Tốc độ IBO (fps)", "IBO speed (fps)", 340, 200, 400, 1, "fps", "compound"],
     ["let", "Let-off (%)", "Let-off (%)", 80, 0, 95, 1, "pct", "compound"],
     ["bh", "Brace height", "Brace height", 6.5, 4, 10, 0.1, "length", "compound"],
@@ -1134,8 +1553,8 @@
     copy: ["Sao chép cấu hình", "Copy configuration"],
     method: ["Cách tính và những điều cần lưu ý", "Method, limitations and references"],
     disclaimer: [
-      "ARROWNAUT Archery Lab 3.2 · Không phải bảng spine chính thức. Luôn kiểm tra bảng hãng shaft, trọng lượng tên tối thiểu theo hãng cung và tuning thực tế trước khi bắn. Dữ liệu cấu hình được lưu trên trình duyệt của bạn.",
-      "ARROWNAUT Archery Lab 3.2 · Not an official spine chart. Verify shaft charts, bow manufacturer minimum arrow weight and real-world tuning before shooting. Setups are saved locally in your browser.",
+      "ARROWNAUT Archery Lab 3.3 · Không phải bảng spine chính thức. Luôn kiểm tra bảng hãng shaft, trọng lượng tên tối thiểu theo hãng cung và tuning thực tế trước khi bắn. Dữ liệu cấu hình được lưu trên trình duyệt của bạn.",
+      "ARROWNAUT Archery Lab 3.3 · Not an official spine chart. Verify shaft charts, bow manufacturer minimum arrow weight and real-world tuning before shooting. Setups are saved locally in your browser.",
     ],
     saved: ["Đã lưu trên trình duyệt", "Saved in your browser"],
     restored: ["Đã khôi phục cấu hình đã lưu", "Previous setup restored"],
@@ -1274,6 +1693,584 @@
               "Riser is cut past center, allowing closer arrow alignment.",
             );
   }
+  // Catalog records use [spine, GPI, OD, uncut inches, optional size code]. OD is in mm unless inOD is true.
+  const catalog = [
+    {
+      brand: "Elong",
+      model: "Recruit 4.2 mm",
+      id: "recruit",
+      src: "https://www.elongoutdoor.com/en/product/product-5-850.html",
+      tolerance: "0.006",
+      rows: [
+        [300, 11.16, 6.43, 32],
+        [350, 10.17, 6.24, 32],
+        [400, 9.14, 6.09, 32],
+        [500, 8.15, 5.8, 32],
+        [600, 6.87, 5.65, 32],
+        [700, 6.17, 5.52, 32],
+        [800, 5.74, 5.45, 32],
+        [900, 5.45, 5.39, 32],
+        [1000, 5.04, 5.3, 32],
+        [1100, 4.7, 5.26, 32],
+        [1200, 4.3, 5.21, 32],
+        [1300, 4.17, 5.17, 32],
+        [1400, 3.96, 5.11, 32],
+        [1500, 3.81, 5.08, 32],
+      ],
+      min: 28,
+    },
+    {
+      brand: "Elong",
+      model: "IAN 4.2 mm",
+      id: "ian42",
+      src: "https://www.elongoutdoor.com/en/product/elong-outdoor-pure-carbon-arrow-id-4.2mm-archery-target-shooting-arrows.html",
+      tolerance: "0.001 / 0.003",
+      rows: [
+        [300, 11.16, 6.43, 32],
+        [350, 10.17, 6.24, 32],
+        [400, 9.14, 6.09, 32],
+        [500, 8.15, 5.8, 32],
+        [600, 6.87, 5.65, 32],
+        [700, 6.17, 5.52, 32],
+        [800, 5.74, 5.45, 32],
+        [900, 5.45, 5.39, 32],
+        [1000, 5.04, 5.3, 32],
+        [1100, 4.7, 5.26, 32],
+        [1200, 4.3, 5.21, 32],
+        [1300, 4.17, 5.17, 32],
+        [1400, 3.96, 5.11, 32],
+        [1500, 3.81, 5.08, 32],
+      ],
+      min: 26,
+    },
+    {
+      brand: "Elong",
+      model: "IAN 3.2 mm",
+      id: "ian32",
+      src: "https://www.elongoutdoor.com/cn/product/products-0-62.html",
+      tolerance: "0.001 / 0.003",
+      rows: [
+        [500, 9.2, 5.44, null],
+        [600, 7.7, 5.22, null],
+        [700, 7.4, 5.09, null],
+        [800, 6.65, 4.93, null],
+        [900, 6.18, 4.84, null],
+        [1000, 5.74, 4.73, null],
+      ],
+    },
+    {
+      brand: "Elong",
+      model: "7075-T6 Aluminum",
+      id: "elal",
+      src: "https://www.elongoutdoor.com/en/product/product-78-821.html",
+      tolerance: "0.006",
+      rows: [
+        [1500, 8.14, 5.54, 32, "1416"],
+        [1200, 8.88, 6.38, 32, "1516"],
+        [1000, 9.24, 6.38, 32, "1616"],
+        [750, 10, 6.85, 32, "1716"],
+        [650, 10.67, 7.14, 32, "1816"],
+        [550, 11.24, 7.12, 32, "1820"],
+        [550, 11.47, 7.5, 32, "1916"],
+        [500, 11.6, 8, 32, "2016"],
+        [450, 11.96, 8, 32, "2018A"],
+        [400, 13.64, 8.4, 32, "2117"],
+        [380, 13.5, 8.8, 32, "2216"],
+        [340, 14.37, 8.8, 32, "2219"],
+      ],
+      min: 28,
+      alloy: true,
+    },
+    {
+      brand: "Pandarus",
+      model: "Elite CA320",
+      id: "ca320",
+      src: "https://www.pandarusarchery.com/elite_ca320",
+      tolerance: "0.0015",
+      rows: [
+        [325, 9.2, 5.82, 32],
+        [350, 8.9, 5.71, 32],
+        [380, 8.68, 5.57, 32],
+        [410, 8.6, 5.48, 32],
+        [450, 8.12, 5.3, 32],
+        [500, 7.81, 5.26, 32],
+        [550, 7.62, 5.22, 32],
+        [600, 7.06, 5.1, 30],
+        [650, 6.8, 5.01, 30],
+        [700, 6.5, 4.92, 29],
+        [750, 6.44, 4.9, 29],
+        [830, 6.2, 4.87, 29],
+        [900, 6.06, 4.7, 28],
+        [1000, 5.5, 4.67, 28],
+      ],
+      taper: true,
+    },
+    {
+      brand: "Pandarus",
+      model: "Elite CA320 Pro",
+      id: "ca320pro",
+      src: "https://www.pandarusarchery.com/elite-ca320-pro",
+      tolerance: "0.0015",
+      rows: [
+        [340, 11.2, 5.7, 32],
+        [380, 10.5, 5.57, 32],
+        [420, 9.69, 5.43, 32],
+        [470, 8.96, 5.31, 32],
+        [520, 8.62, 5.2, 32],
+        [570, 8.15, 5.11, 32],
+        [620, 7.76, 5.02, 30],
+        [670, 7.47, 4.96, 30],
+        [720, 7, 4.87, 30],
+        [770, 6.96, 4.82, 30],
+      ],
+      taper: true,
+    },
+    {
+      brand: "Pandarus",
+      model: "Icepoint Gold",
+      id: "ice",
+      src: "https://www.pandarusarchery.com/ice-pointee77bb06",
+      tolerance: "0.001",
+      rows: [
+        [350, 9.15, 5.45, 32],
+        [400, 9, 5.4, 32],
+        [450, 8.56, 5.32, 32],
+        [500, 7.93, 5.2, 32],
+        [550, 7.31, 5.07, 32],
+        [600, 6.9, 4.98, 32],
+        [650, 6.5, 4.9, 31],
+        [700, 6.16, 4.83, 31],
+        [750, 5.85, 4.76, 31],
+        [800, 5.56, 4.7, 31],
+        [850, 5.12, 4.64, 30],
+        [900, 5.12, 4.6, 30],
+        [950, 4.93, 4.55, 30],
+        [1000, 4.68, 4.44, 30],
+      ],
+      taper: false,
+    },
+    {
+      brand: "Pandarus",
+      model: "Champion",
+      id: "champ",
+      src: "https://www.pandarusarchery.com/champion",
+      tolerance: null,
+      rows: [
+        [300, 10.2, 6.2, 32],
+        [350, 9.12, 6.06, 32],
+        [400, 8.15, 5.88, 32],
+        [450, 7.4, 5.77, 32],
+        [500, 6.93, 5.68, 32],
+        [550, 6.53, 5.61, 32],
+        [600, 6.06, 5.52, 32],
+        [650, 5.81, 5.46, 32],
+        [700, 5.37, 5.42, 32],
+        [750, 5.18, 5.4, 32],
+        [800, 5.03, 5.32, 32],
+      ],
+      taper: false,
+    },
+    {
+      brand: "Accmos",
+      model: "Pure Carbon 4.2 mm",
+      id: "ac42",
+      src: "https://instagrid.me/products/accmos-12pc-id-42mm-165-custom-length-carbon-arrows-22-31-in/221542836/",
+      tolerance: "0.003",
+      rows: [
+        [300, 11.54, 6.46, 31],
+        [350, 10.13, 6.21, 31],
+        [400, 9.45, 6.12, 31],
+        [500, 7.9, 5.82, 31],
+        [600, 7.22, 5.72, 31],
+        [700, 6.32, 5.55, 31],
+        [800, 5.68, 5.41, 31],
+        [900, 5.35, 5.36, 31],
+        [1000, 5.29, 5.35, 31],
+        [1100, 4.64, 5.22, 31],
+        [1300, 4.16, 5.18, 31],
+        [1500, 4, 5.05, 31],
+        [1800, 3.89, 5, 31],
+      ],
+      reseller: true,
+    },
+    {
+      brand: "Accmos",
+      model: "Pure Carbon 6.2 mm",
+      id: "ac62",
+      src: "https://www.algopix.com/products/B08ZN8QV6V-accmos-800-spine-arrow-shaft-32-inch-arrow-shafts-diy-target-practice-arrow",
+      tolerance: "0.003",
+      rows: [
+        [250, 11.74, 7.95, 33],
+        [300, 8.44, 7.2, 33],
+        [340, 7.94, 7.2, 33],
+        [400, 6.95, 7.2, 33],
+        [500, 5.96, 7, 33],
+        [600, 5.71, 7, 33],
+        [700, 4.96, 6.9, 33],
+        [800, 4.47, 6.8, 33],
+      ],
+      reseller: true,
+    },
+    {
+      brand: "Easton",
+      model: "Avance",
+      id: "av",
+      src: "https://eastonarchery.com/arrows_/avance-avance-sport/",
+      tolerance: "0.002",
+      rows: [
+        [340, 8.8, 0.24, 33.25],
+        [400, 7.9, 0.234, 33],
+        [450, 7.4, 0.23, 32.75],
+        [500, 6.9, 0.227, 32.5],
+        [550, 6.5, 0.224, 32.25],
+        [600, 6.5, 0.224, 32],
+        [660, 6.2, 0.22, 31.75],
+        [730, 5.7, 0.217, 31.25],
+        [810, 5.5, 0.215, 31],
+        [900, 5.2, 0.211, 30.25],
+        [1000, 4.9, 0.209, 30],
+        [1150, 4.9, 0.208, 29.25],
+        [1400, 4.2, 0.205, 29],
+        [1600, 3.8, 0.202, 28.75],
+        [1800, 3.6, 0.2, 28.5],
+        [2000, 3.4, 0.198, 28.25],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      model: "Avance Sport",
+      id: "avs",
+      src: "https://eastonarchery.com/arrows_/avance-avance-sport/",
+      tolerance: "0.005",
+      rows: [
+        [340, 8.8, 0.24, 33.25],
+        [400, 7.9, 0.234, 33],
+        [450, 7.4, 0.23, 32.75],
+        [500, 6.9, 0.227, 32.5],
+        [550, 6.5, 0.224, 32.25],
+        [600, 6.5, 0.224, 32],
+        [660, 6.2, 0.22, 31.75],
+        [730, 5.7, 0.217, 31.25],
+        [810, 5.5, 0.215, 31],
+        [900, 5.2, 0.211, 30.25],
+        [1000, 4.9, 0.209, 30],
+        [1150, 4.9, 0.208, 29.25],
+        [1400, 4.2, 0.205, 29],
+        [1600, 3.8, 0.202, 28.75],
+        [1800, 3.6, 0.2, 28.5],
+        [2000, 3.4, 0.198, 28.25],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      model: "Superdrive 23",
+      id: "sd23",
+      src: "https://eastonarchery.com/arrows_/superdrive-23/",
+      tolerance: "0.002",
+      rows: [
+        [325, 7.4, 0.361, 33.25],
+        [375, 6.9, 0.359, 32],
+        [475, 6.4, 0.356, 31.5],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Easton",
+      model: "Superdrive Micro",
+      id: "sdm",
+      src: "https://eastonarchery.com/arrows_/superdrive-micro/",
+      tolerance: "0.002",
+      rows: [
+        [325, 8.1, 0.233, 33.25],
+        [375, 7.4, 0.228, 33],
+        [425, 6.8, 0.224, 32.75],
+        [475, 6.4, 0.221, 32.5],
+        [525, 6.1, 0.218, 32.25],
+        [575, 5.9, 0.217, 32],
+        [625, 5.7, 0.216, 31.75],
+        [675, 5.6, 0.215, 31.5],
+        [750, 5.5, 0.214, 31.25],
+        [850, 5.3, 0.213, 31],
+        [950, 5.1, 0.21, 30.75],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      model: "PS23 Premium Signature",
+      id: "ps23",
+      src: "https://blackeaglearrows.com/products/ps23-dan-mccarthy-premium-signature-series",
+      tolerance: "0.001",
+      rows: [
+        [250, 9, 0.36, 32],
+        [300, 8.2, 0.356, 32],
+        [350, 7.9, 0.354, 32],
+        [400, 7.3, 0.353, 32],
+        [500, 7.1, 0.349, 32],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Black Eagle",
+      model: "Revelation 3:20",
+      id: "revel",
+      src: "https://blackeaglearrows.com/collections/arrows/products/revelation-shafts",
+      tolerance: null,
+      rows: [
+        [300, 10.2, 0.218, null],
+        [350, 9, 0.212, null],
+        [400, 8.1, 0.208, null],
+        [450, 7.5, 0.201, null],
+        [500, 7, 0.198, null],
+        [550, 6.5, 0.193, null],
+        [600, 6.3, 0.191, null],
+        [650, 6, 0.189, null],
+        [700, 5.8, 0.186, null],
+        [750, 5.6, 0.185, null],
+        [800, 5.3, 0.183, null],
+      ],
+      inOD: true,
+    },
+    {
+      brand: "Gold Tip",
+      model: "Pierce Tour",
+      id: "pierce",
+      src: "https://www.goldtip.com/on/demandware.static/-/Library-Sites-HuntShootAccessoriesSharedLibrary/default/v22b5bad9e3a84315a7ea048b99e2b2d84f5b7bf7/GoldTip/Images/learn/2025_GoldTip_Beestinger_Catalog_Web.pdf?version=1%2C704%2C739%2C892%2C945#page=49",
+      tolerance: "0.001",
+      rows: [
+        [700, 5.5, 0.213, 30],
+        [600, 6.2, 0.219, 30],
+        [500, 6.6, 0.222, 30],
+        [400, 7.6, 0.229, 32],
+        [340, 8.3, 0.234, 32],
+        [300, 9.1, 0.24, 32],
+        [250, 9.8, 0.245, 32],
+      ],
+      inOD: true,
+    },
+  ];
+
+  let shaftKey = "";
+  const stock = new Map();
+  for (const m of catalog)
+    for (const [sp, gpi, od, len, code] of m.rows) {
+      const key = m.id + "-" + (code || sp);
+      stock.set(key, { ...m, key, sp, gpi, od, len, code, name: m.brand + " " + m.model + (code ? " " + code : "") });
+    }
+  function deflectionUnit() {
+    return state.lenUnit === "in" ? { factor: 0.001, dp: 3, unit: "in" } : { factor: 0.0254, dp: 2, unit: "mm" };
+  }
+  function formatDeflection(spine) {
+    const { factor, dp, unit } = deflectionUnit();
+    return round(spine * factor, dp).toFixed(dp) + " " + unit;
+  }
+  function lengthText(n) {
+    return (n * lFactor()).toFixed(2) + " " + state.lenUnit;
+  }
+  function shaftSelection(s) {
+    const m = stock.get(s.shaftKey);
+    if (!m || woodMode(s) || s.values.sp !== m.sp || s.values.gpi !== m.gpi) return null;
+    if (s.state.bow === "Traditional" && s.trad.material !== (m.alloy ? "Aluminum" : "Carbon")) return null;
+    return m;
+  }
+  function shaftName(s) {
+    return shaftSelection(s)?.name || "";
+  }
+  function decorateInput(field, d) {
+    const unit = { length: state.lenUnit, weight: state.massUnit, lbs: "lb", gpi: "GPI", fps: "fps", pct: "%", gpp: "GPP" }[
+      d[7]
+    ];
+    if (!unit) return;
+    const input = field.querySelector("input"),
+      title = field.querySelector("label");
+    title.textContent = L(d[1], d[2])
+      .replace(/\s*\((?:lbs|GPI|%)\)/g, "")
+      .replace(/\(fps, /g, "(");
+    input.setAttribute("aria-label", label(d));
+    const wrap = document.createElement("div"),
+      suffix = document.createElement("span");
+    wrap.className = "numberBox";
+    suffix.textContent = unit;
+    suffix.setAttribute("aria-hidden", "true");
+    input.replaceWith(wrap);
+    wrap.append(input, suffix);
+  }
+  function setupBuilder() {
+    const m = stock.get(shaftKey);
+    const labels = {
+      balanceTitle: L("Điểm cân bằng", "Balance point"),
+      dbTitle: L("Thư viện shaft", "Shaft database"),
+      dbCount: catalog.length + L(" dòng · ", " models · ") + stock.size + L(" lựa chọn", " options"),
+      makeTitle: L("Hãng", "Brand"),
+      seriesTitle: L("Dòng sản phẩm", "Model"),
+      applySpec: L("Dùng thông số", "Use specs"),
+      detach: L("Nhập tay", "Manual"),
+    };
+    for (const [key, text] of Object.entries(labels)) $(key).textContent = text;
+    $("graduations").setAttribute(
+      "d",
+      Array.from({ length: 19 }, (_, i) => "M" + (18 + 22.6 * (i + 1)) + " 92v" + (i % 5 === 4 ? 9 : 4)).join(" "),
+    );
+    const make = $("make");
+    make.replaceChildren(new Option(L("Nhập tay", "Manual"), ""));
+    for (const name of new Set(catalog.map((m) => m.brand))) make.add(new Option(name, name));
+    make.value = m?.brand || "";
+    make.onchange = () => fillSeries();
+    $("series").onchange = () => fillSizes();
+    $("size").onchange = previewSpec;
+    fillSeries(m);
+  }
+  $("jumpCatalog").onclick = () => {
+    state.mode = "advanced";
+    render();
+    $("make").focus({ preventScroll: true });
+    $("proShaft").scrollIntoView({ block: "start" });
+  };
+  function fillSeries(chosen) {
+    const list = $("series");
+    list.replaceChildren();
+    for (const m of catalog) if (m.brand === $("make").value) list.add(new Option(m.model, m.id));
+    if (chosen) list.value = chosen.id;
+    list.disabled = !list.options.length;
+    fillSizes(chosen);
+  }
+  function fillSizes(chosen) {
+    const list = $("size");
+    list.replaceChildren();
+    const options = [...stock.values()].filter((m) => m.id === $("series").value).sort((a, b) => a.sp - b.sp);
+    for (const m of options) list.add(new Option(m.sp + (m.code ? " · " + m.code : "") + " / " + m.gpi + " GPI", m.key));
+    const match = chosen || options.find((m) => m.sp === values.sp);
+    if (match) list.value = match.key;
+    else if (options.length) {
+      list.insertBefore(new Option(L("Chọn spine", "Select spine"), ""), list.firstChild);
+      list.value = "";
+    }
+    list.disabled = !options.length;
+    previewSpec();
+  }
+  function previewSpec() {
+    const m = stock.get($("size").value),
+      el = $("specInfo");
+    $("applySpec").disabled = !m;
+    el.replaceChildren();
+    if (!m) return;
+    const od = m.inOD ? m.od * 25.4 : m.od;
+    const stockText = m.len ? (m.min ? m.min + "–" : m.reseller ? "≤ " : "") + m.len + " in" : "—";
+    const spec = [
+      ["GPI", m.gpi],
+      [L("Đường kính ngoài", "Outer diameter"), od.toFixed(2) + " mm"],
+      [L("Dài nguyên bản", "Stock length"), stockText],
+      [L("Độ thẳng", "Straightness"), m.tolerance ? "±" + m.tolerance + " in" : "—"],
+    ];
+    const grid = document.createElement("div");
+    grid.className = "specGrid";
+    for (const [key, val] of spec) {
+      const field = document.createElement("div"),
+        label = document.createElement("small"),
+        b = document.createElement("strong");
+      label.textContent = key;
+      b.textContent = val;
+      field.append(label, b);
+      grid.append(field);
+    }
+    el.append(grid);
+    const source = document.createElement("a");
+    source.href = m.src;
+    source.rel = "noopener noreferrer";
+    source.target = "_blank";
+    source.textContent = m.reseller
+      ? L("Nguồn bán lẻ ↗", "Retail listing ↗")
+      : L("Thông số hãng ↗", "Manufacturer specs ↗");
+    el.append(source);
+    const note = document.createElement("span");
+    note.textContent = m.reseller
+      ? L(" · Đối chiếu mã và GPI trên thân tên trước khi dùng.", " · Check model and GPI on the shaft.")
+      : m.taper
+        ? L(" · Thân thuôn. Khối lượng sau cắt chỉ là ước tính.", " · Tapered shaft. Cut mass is approximate.")
+        : m.brand === "Easton" && m.len > 32
+          ? L(" · Hộp 6 có thể dài 32 in.", " · Six-packs may be 32 in.")
+          : "";
+    el.append(note);
+  }
+  $("applySpec").onclick = () => {
+    const m = stock.get($("size").value);
+    if (!m) return;
+    shaftKey = m.key;
+    values.sp = m.sp;
+    values.gpi = m.gpi;
+    if (state.bow === "Traditional") {
+      trad.material = m.alloy ? "Aluminum" : "Carbon";
+      $("tr_material").value = trad.material;
+    }
+    $("sp").value = m.sp;
+    $("gpi").value = m.gpi;
+    calc();
+  };
+  $("detach").onclick = () => {
+    shaftKey = "";
+    setupBuilder();
+    calc();
+  };
+  function renderBuilder(s, r) {
+    const simple = s.state.mode === "simple";
+    const m = shaftSelection(s);
+    $("jumpCatalog").hidden = !simple || woodMode(s);
+    $("jumpCatalog").textContent = L("Chọn shaft từ thư viện", "Choose a shaft from the database") + "  →";
+    $("proShaft").hidden = simple || woodMode(s);
+    $("placeDetails").hidden = simple;
+    $("chosenShaft").textContent = m
+      ? L("Đang dùng ", "Applied ") + m.name + " · " + m.sp
+      : L("Điền tay hoặc chọn hãng để lấy spine và GPI.", "Enter manually or select a brand to fill spine and GPI.");
+    $("detach").hidden = !m;
+    const checkLen = m?.len && values.cut !== "" && values.cut > m.len + 1e-8;
+    $("specWarning").textContent = checkLen
+      ? L(
+          "Chiều dài thân đã nhập vượt chiều dài nguyên bản của mẫu này.",
+          "Entered shaft length exceeds the listed stock length.",
+        )
+      : m && values.bal !== ""
+        ? L(
+            "Vẫn sử dụng điểm cân bằng đã nhập. Kiểm tra lại nếu đổi thân tên.",
+            "Using the entered balance point. Recheck it after changing shafts.",
+          )
+        : "";
+    for (const [id, value] of [
+      ["vpos", 2],
+      ["ipos", values.al],
+      ["opos", values.al / 2],
+    ])
+      $(id).placeholder = value ? String(round(value * lFactor(), 2)) : "";
+    const show = N(r?.balance),
+      dual = show && !r.approximate && N(r.estimatedBalance);
+    const mark = (id, visible, n) => {
+      const g = $(id);
+      g.setAttribute("visibility", visible ? "visible" : "hidden");
+      if (visible) g.setAttribute("transform", "translate(" + (18 + (452 * n) / r.length) + ",0)");
+    };
+    mark("balanceMarker", show, r?.balance);
+    mark("estimatedMarker", dual, r?.estimatedBalance);
+    $("balanceValue").textContent = show ? (r.approximate ? "≈ " : "") + lengthText(r.balance) : "—";
+    const legend = $("balanceLegend");
+    legend.replaceChildren();
+    const add = (key, text) => {
+      const span = document.createElement("span");
+      span.className = key;
+      span.textContent = text;
+      legend.append(span);
+    };
+    if (!r) {
+      add("noBalance", T("invalid"));
+      return;
+    }
+    add("mid", L("Giữa tên ", "Center ") + lengthText(r.length / 2));
+    if (show)
+      add("mainPoint", (r.approximate ? L("Ước tính ", "Estimated ") : L("Đã đo ", "Measured ")) + lengthText(r.balance));
+    if (dual) add("approxPoint", L("Ước tính ", "Estimated ") + lengthText(r.estimatedBalance));
+    if (!show) add("noBalance", L("Nhập điểm cân bằng ở mục 04", "Enter balance in section 04"));
+  }
+
   const defaults = snapshot();
   const sizes = [
     150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600,
@@ -1284,12 +2281,13 @@
   const round = (n, dp) => Math.round((n + Number.EPSILON) * 10 ** dp) / 10 ** dp;
   const contains = (v, low, high) => N(v) && v >= low - 1e-8 && v <= high + 1e-8;
   function snapshot() {
-    return { state: { ...state }, values: { ...values }, cam, release, trad: { ...trad } };
+    return { state: { ...state }, values: { ...values }, cam, release, trad: { ...trad }, shaftKey };
   }
   function apply(s, prefs = false) {
     const { bow, mode, use } = s.state;
     Object.assign(state, prefs ? s.state : { bow, mode, use });
     values = { ...s.values };
+    shaftKey = s.shaftKey || "";
     trad = { ...s.trad };
     cam = s.cam;
     release = s.release;
@@ -1297,6 +2295,7 @@
   function requiredField(d, s) {
     const key = d[0],
       group = d[8];
+    if (group === "positions") return s.state.mode === "advanced";
     if (group === "compound") return s.state.bow === "Compound";
     if (key === "sp") return !woodMode(s);
     if (key === "weighed") return s.state.mode === "simple";
@@ -1307,7 +2306,7 @@
     return L(d[1], d[2]) + (["length", "weight"].includes(d[7]) ? " (" + unitType(d) + ")" : "");
   }
   function buildFields() {
-    for (const id of ["equipment", "builder", "compound", "performance"]) $(id).replaceChildren();
+    for (const id of ["equipment", "builder", "compound", "performance", "positions"]) $(id).replaceChildren();
     for (const d of definitions) {
       const [key, , , , lo, hi, , , group] = d;
       const field = document.createElement("div");
@@ -1325,11 +2324,13 @@
         key +
         'Error"></small>';
       $(group).append(field);
+      decorateInput(field, d);
       const el = $(key);
       el.value = shown(d);
       el.min = round(lo * units(d), 8);
       el.max = round(hi * units(d), 8);
       el.oninput = () => {
+        if (key === "sp" || key === "gpi") shaftKey = "";
         values[key] = el.value === "" ? "" : el.valueAsNumber / units(d);
         calc();
       };
@@ -1367,6 +2368,11 @@
       errors.weighed = L("Cả mũi tên phải nặng hơn đầu tên.", "Total mass must exceed point mass.");
     if (woodMode(s) && (!contains(+s.trad.wood, 10, 150) || !Number.isInteger(+s.trad.wood)))
       errors.woodSpine = L("Nhập số nguyên từ 10 đến 150 #.", "Enter a whole number from 10 to 150 #.");
+    if (s.state.mode === "advanced" && !errors.al)
+      for (const k of ["vpos", "opos"]) {
+        if (v[k] !== "" && v[k] > v.al + 1e-8)
+          errors[k] = L("Vị trí vượt quá chiều dài tên.", "Position exceeds arrow length.");
+      }
     return errors;
   }
   // One calculation for the results panel, saved comparisons and the clipboard.
@@ -1403,11 +2409,18 @@
       }
     }
     // A measured balance takes priority. Approximate component moments only for Advanced.
+    const moment = simple
+      ? null
+      : shaft * (len - cut / 2) +
+        point * len +
+        v.iw * (v.ipos === "" ? len : v.ipos) +
+        v.vanes * (v.vpos === "" ? 2 : v.vpos) +
+        v.other * (v.opos === "" ? len / 2 : v.opos);
+    const estimatedBalance = simple ? null : moment / mass;
     const approximate = v.bal === "" && !simple;
-    const balance = approximate
-      ? (shaft * (len - cut / 2) + front * len + v.vanes * 2 + (v.other * len) / 2) / mass
-      : v.bal || null;
-    const foc = N(balance) ? round((100 * (balance - len / 2)) / len, 1) : null;
+    const balance = v.bal === "" ? estimatedBalance : v.bal;
+    const toFoc = (pos) => (N(pos) ? round(100 * (pos / len - 0.5), 1) : null);
+    const foc = toFoc(balance);
     const limits = use === "flight" ? null : [use === "outdoor" ? 10 : 7, 15];
     const rating = !limits || !N(foc) ? null : foc < limits[0] ? "low" : foc > limits[1] ? "high" : "inRange";
     return {
@@ -1432,6 +2445,12 @@
       gpp,
       foc,
       approximate,
+      balance,
+      estimatedBalance,
+      estimatedFoc: toFoc(estimatedBalance),
+      gpi: simple ? null : v.gpi,
+      deflection: wood ? null : v.sp,
+      model: shaftName(s),
       limits,
       rating,
       fps,
@@ -1542,7 +2561,7 @@
     for (const d of definitions) {
       const el = $(d[0]),
         on = requiredField(d, s);
-      el.parentElement.hidden = !on;
+      el.closest(".field").hidden = !on;
       el.disabled = !on;
       if (on && el.validity.badInput) errors[el.id] = T("invalid");
       el.setAttribute("aria-invalid", String(!!errors[el.id]));
@@ -1554,8 +2573,10 @@
     $("woodHint").textContent =
       errors.woodSpine ||
       L("Dùng số pound do nhà cung cấp ghi cho thân gỗ hoặc tre.", "Use the supplier’s pound rating for wood or bamboo.");
+    if (["vpos", "ipos", "opos"].some((k) => errors[k])) $("placeDetails").open = true;
     const valid = !Object.keys(errors).length;
     result = valid ? compute(s) : null;
+    renderBuilder(s, result);
     for (const id of ["save", "ca", "cb", "copy"]) $(id).disabled = !valid;
     for (const id of [
       "summary",
@@ -1575,7 +2596,6 @@
     for (const id of ["weightBreakdownTitle", "summary"]) $(id).hidden = !result?.mass;
     for (const id of ["massbar", "masslegend"]) $(id).hidden = simple || !valid;
     for (const id of ["marker", "spineScale"]) $(id).hidden = !result?.status;
-    $("chart").hidden = !valid || result.wood;
     $("focAssessment").hidden = $("metricsTitle").hidden = !valid;
     $("manualCopy").hidden = true;
     $("manualCopy").value = "";
@@ -1684,7 +2704,7 @@
       totals.push([L("Thân tên", "Shaft"), toMass(r.shaft)], [L("Đầu + insert", "Point + insert"), toMass(r.front)]);
     }
     if (r.status) metrics.push([L("Spine tính toán", "Calculated spine"), Math.round(r.theoretical)]);
-    if (!r.wood) metrics.push([L("Độ võng tĩnh", "Static deflection"), (r.spine * 0.0254).toFixed(2) + " mm"]);
+    if (!r.wood) metrics.push([L("Độ võng tĩnh", "Static deflection"), formatDeflection(r.spine)]);
     metrics.push(
       [L("Chiều dài tên", "Arrow length"), (r.length * lFactor()).toFixed(2) + " " + state.lenUnit],
       [L("Khối lượng tối thiểu", "Minimum mass"), values.min !== "" ? toMass(values.min * r.draw) : "—"],
@@ -1701,7 +2721,16 @@
     $("summary").innerHTML = massRows(totals);
     $("warning").textContent = warnings.join(" ");
     renderFoc(r);
-    const report = ["ARROWNAUT ARCHERY LAB 3.2", r.bow + " · " + (simple ? "Simple" : "Advanced"), useName(r.use)];
+    if (N(r.estimatedFoc) && !r.approximate)
+      $("focAssessment").insertAdjacentHTML(
+        "beforeend",
+        "<p>" + L("Theo linh kiện ≈ ", "From components ≈ ") + r.estimatedFoc.toFixed(1) + "%</p>",
+      );
+    const report = ["ARROWNAUT ARCHERY LAB 3.3", r.bow + " · " + (simple ? "Simple" : "Advanced"), useName(r.use)];
+    if (r.model) report.push(r.model);
+    if (N(r.balance)) report.push(L("Điểm cân bằng", "Balance point") + " · " + lengthText(r.balance));
+    if (N(r.estimatedFoc) && !r.approximate)
+      report.push(L("FOC ước tính", "Estimated FOC") + " · " + r.estimatedFoc.toFixed(1) + "%");
     if (state.bow === "Compound") report.push("Cam · " + cam + " / Release · " + release);
     if (state.bow === "Traditional") report.push(fields.map((d) => trad[d[0]]).join(" · "));
     for (const d of definitions) if (requiredField(d, s) && values[d[0]] !== "") report.push(label(d) + " · " + shown(d));
@@ -1749,6 +2778,7 @@
           );
     setBowButtons();
     buildFields();
+    setupBuilder();
     tradRender();
     calc();
     labRender();
@@ -1783,6 +2813,294 @@
     state.theme = state.theme === "dark" ? "light" : "dark";
     render();
   };
+  function archive() {
+    if (!db.ab.A && !db.ab.B) return;
+    db.history.unshift({ at: Date.now(), ...db.ab });
+    db.history.length = Math.min(10, db.history.length);
+  }
+  function slotName(s, key) {
+    return (
+      s?.nickname || (s && (shaftName(s) || s.state.bow) + " · " + (woodMode(s) ? s.trad.wood + "#" : s.values.sp)) || key
+    );
+  }
+  function compareRender(a, b, ab) {
+    const labels = {
+      swap: L("Đổi A ↔ B", "Swap A ↔ B"),
+      dupA: L("Chép A → B", "Copy A → B"),
+      dupB: L("Chép B → A", "Copy B → A"),
+      copyTable: L("Sao chép bảng", "Copy table"),
+      exportPng: L("Xuất ảnh PNG", "Export PNG"),
+      pastTitle: L("Lịch sử so sánh", "Comparison history") + " (" + db.history.length + "/10)",
+    };
+    for (const [id, t] of Object.entries(labels)) $(id).textContent = t;
+    $("ch").textContent =
+      a && b
+        ? L(
+            "Đặt tên cho mỗi bộ tên. Các thay đổi được lưu trên trình duyệt này.",
+            "Name each setup. Changes are saved in this browser.",
+          )
+        : L(
+            "Vào Calculator, lưu bộ tên đầu tiên vào A. Thay đổi thông số và lưu vào B để so sánh.",
+            "Save a setup as A in Calculator. Adjust the inputs and save as B to compare.",
+          );
+    $("compareMessage").textContent = "";
+    $("compareText").hidden = true;
+    for (const key of ["A", "B"]) {
+      const input = $("name" + key),
+        s = ab[key];
+      input.disabled = !s;
+      input.value = s?.nickname || "";
+      input.placeholder = s ? slotName(s, key) : L("Chưa có dữ liệu", "Empty");
+      input.setAttribute("aria-label", L("Tên bộ ", "Setup name ") + key);
+      $("dup" + key).disabled = !s;
+    }
+    $("swap").disabled = !ab.A && !ab.B;
+    $("copyTable").disabled = $("exportPng").disabled = !a && !b;
+    const history = $("past");
+    history.replaceChildren();
+    if (!db.history.length)
+      history.textContent = L(
+        "Các bộ tên được giữ lại trước khi bạn thay thế hoặc xóa.",
+        "Previous setups appear here when you replace or clear them.",
+      );
+    db.history.forEach((pair, i) => {
+      const row = document.createElement("div"),
+        text = document.createElement("span"),
+        restore = document.createElement("button");
+      text.textContent =
+        new Date(pair.at).toLocaleString(state.lang === "vi" ? "vi-VN" : "en-GB") +
+        " · " +
+        slotName(pair.A, "—") +
+        " / " +
+        slotName(pair.B, "—");
+      restore.textContent = L("Khôi phục", "Restore");
+      restore.onclick = () => {
+        db.history.splice(i, 1);
+        archive();
+        db.ab = {};
+        for (const k of ["A", "B"]) if (pair[k]) db.ab[k] = pair[k];
+        persist();
+        labRender();
+        $("compareMessage").textContent = L("Đã khôi phục so sánh.", "Comparison restored.") + sessionNote();
+      };
+      row.append(text, restore);
+      history.append(row);
+    });
+    const charts = $("compareBars");
+    charts.replaceChildren();
+    const insight = $("insight");
+    insight.textContent = "";
+    if (!a || !b) return;
+    const items = [
+      ["mass", L("Khối lượng", "Arrow mass"), mFactor(), 2, state.massUnit],
+      ["foc", "FOC", 1, 1, "%"],
+      ["gpp", "GPP", 1, 2, ""],
+      ["spine", L("Spine hiện tại", "Current spine"), 1, 0, ""],
+      ["woodSpine", L("Spine gỗ / tre", "Wood / bamboo"), 1, 0, "#"],
+      ["point", L("Đầu tên", "Point"), mFactor(), 2, state.massUnit],
+      ["fps", L("Tốc độ", "Speed"), 1, 1, "fps"],
+      ["length", L("Chiều dài", "Length"), lFactor(), 2, state.lenUnit],
+    ];
+    const paired = items.filter(([key]) => N(a[key]) && N(b[key])).slice(0, 4);
+    for (const [key, title, factor, dp, unit] of paired) {
+      const min = Math.min(0, a[key], b[key]),
+        max = Math.max(0, a[key], b[key]),
+        span = max - min || 1;
+      const card = document.createElement("div");
+      card.className = "compareCard";
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      card.append(heading);
+      for (const [o, id] of [
+        [a, "A"],
+        [b, "B"],
+      ]) {
+        const row = document.createElement("div"),
+          track = document.createElement("div"),
+          bar = document.createElement("i"),
+          label = document.createElement("span"),
+          amount = document.createElement("b");
+        row.className = "barRow bar" + id;
+        track.className = "track";
+        label.textContent = id;
+        track.style.setProperty("--zero", (-100 * min) / span + "%");
+        bar.style.left = (100 * (Math.min(0, o[key]) - min)) / span + "%";
+        bar.style.width = (100 * Math.abs(o[key])) / span + "%";
+        amount.textContent =
+          key === "foc"
+            ? focText(o)
+            : (key === "fps" && o.estimated ? "≈ " : "") + round(o[key] * factor, dp).toFixed(dp) + " " + unit;
+        track.append(bar);
+        row.append(label, track, amount);
+        card.append(row);
+      }
+      charts.append(card);
+    }
+    const lines = [];
+    function describe(key, more, less, same, factor, dp, unit) {
+      if (!N(a[key]) || !N(b[key])) return;
+      const delta = round(round(b[key] * factor, dp) - round(a[key] * factor, dp), dp);
+      lines.push(delta === 0 ? same : (delta > 0 ? more : less) + " " + Math.abs(delta).toFixed(dp) + " " + unit + ".");
+    }
+    describe(
+      "mass",
+      L("B nặng hơn A", "B is heavier than A by"),
+      L("B nhẹ hơn A", "B is lighter than A by"),
+      L("Hai bộ tên có cùng khối lượng hiển thị.", "Both have the same displayed mass."),
+      mFactor(),
+      2,
+      state.massUnit,
+    );
+    describe(
+      "foc",
+      L("FOC của B cao hơn A", "B’s FOC is higher by"),
+      L("FOC của B thấp hơn A", "B’s FOC is lower by"),
+      L("FOC của A và B bằng nhau.", "Both have the same FOC."),
+      1,
+      1,
+      L("điểm phần trăm", "percentage points"),
+    );
+    if (!lines.length)
+      describe(
+        "point",
+        L("Đầu tên B nặng hơn A", "Point B is heavier by"),
+        L("Đầu tên B nhẹ hơn A", "Point B is lighter by"),
+        L("Hai đầu tên nặng bằng nhau.", "Both points have equal mass."),
+        mFactor(),
+        2,
+        state.massUnit,
+      );
+    if (a.use !== b.use)
+      lines.push(
+        L(
+          "Hai bộ tên có mục đích sử dụng khác nhau nên khoảng FOC tham khảo có thể khác.",
+          "Different intended uses can have different FOC ranges.",
+        ),
+      );
+    if (N(a.foc) && N(b.foc) && a.approximate !== b.approximate)
+      lines.push(
+        L("Bạn đang so sánh FOC đo được và FOC ước tính.", "One FOC uses measured balance, the other is estimated."),
+      );
+    insight.textContent = lines.join(" ");
+  }
+  for (const k of ["A", "B"]) {
+    $("name" + k).oninput = () => {
+      if (!db.ab[k]) return;
+      db.ab[k] = { ...db.ab[k], nickname: $("name" + k).value.trim() };
+      persist();
+    };
+    $("dup" + k).onclick = () => {
+      if (!db.ab[k]) return;
+      archive();
+      db.ab[k === "A" ? "B" : "A"] = { ...db.ab[k] };
+      persist();
+      labRender();
+      $("compareMessage").textContent =
+        L("Đã sao chép. Bạn có thể khôi phục bộ cũ trong lịch sử.", "Copied. Restore the previous pair from history.") +
+        sessionNote();
+    };
+  }
+  $("swap").onclick = () => {
+    const { A, B } = db.ab;
+    db.ab = {};
+    if (A) db.ab.B = A;
+    if (B) db.ab.A = B;
+    persist();
+    labRender();
+  };
+  function tableData() {
+    const rows = [...$("ctable").querySelectorAll("tr")].map((row) => [...row.cells].map((cell) => cell.textContent));
+    for (const [idx, k] of [
+      [1, "A"],
+      [2, "B"],
+    ])
+      rows[0][idx] = k + " · " + slotName(db.ab[k], "—");
+    return rows;
+  }
+  $("copyTable").onclick = async () => {
+    const rows = tableData(),
+      text = rows.map((row) => row.join("\t")).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      $("compareMessage").textContent = T("copied");
+    } catch {
+      const area = $("compareText");
+      area.hidden = false;
+      area.value = text;
+      area.focus();
+      area.select();
+      $("compareMessage").textContent = L("Sao chép nội dung trong ô bên dưới.", "Copy the selected table below.");
+    }
+  };
+  $("exportPng").onclick = () => {
+    const rows = tableData(),
+      canvas = document.createElement("canvas");
+    const light = state.theme === "light",
+      bg = light ? "#ffffff" : "#0b111b",
+      fg = light ? "#142034" : "#eff4fc",
+      muted = light ? "#435971" : "#a6b6c7";
+    const accent = light ? "#ac4608" : "#ff9348",
+      blue = light ? "#275c9b" : "#98c4ff";
+    canvas.width = 1600;
+    canvas.height = 218 + rows.length * 78;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textBaseline = "middle";
+    const print = (str, x, y, weight, size, color, width) => {
+      ctx.fillStyle = color;
+      ctx.font = weight + " " + size + "px system-ui, sans-serif";
+      ctx.fillText(str, x, y, width);
+    };
+    print("ARROWNAUT   /   ARCHERY LAB   3.3", 60, 46, 750, 23, accent, 1400);
+    print($("ct").textContent, 60, 103, 800, 44, fg, 1420);
+    rows.forEach((cells, i) => {
+      const y = 150 + 78 * i;
+      ctx.fillStyle = i % 2 ? bg : light ? "#f0f4f9" : "#182334";
+      ctx.fillRect(42, y, 1516, 78);
+      cells.forEach((cell, j) => {
+        const x = [62, 400, 842, 1284][j],
+          width = [310, 414, 414, 250][j];
+        const color = i === 0 && j === 1 ? accent : i === 0 && j === 2 ? blue : j === 0 ? muted : fg;
+        ctx.font = "600 23px system-ui";
+        if (ctx.measureText(cell).width > width && cell.includes(" ")) {
+          const mid = cell.length / 2;
+          const split = [...cell.matchAll(/ /g)].reduce(
+            (a, b) => (Math.abs(b.index - mid) < Math.abs(a - mid) ? b.index : a),
+            0,
+          );
+          print(cell.slice(0, split), x, y + 23, 600, 21, color, width);
+          print(cell.slice(split + 1), x, y + 51, 600, 21, color, width);
+        } else print(cell, x, y + 39, i === 0 ? 750 : 550, 23, color, width);
+      });
+    });
+    print(
+      L(
+        "≈ Ước tính     ·     Δ = B − A     ·     Đối chiếu với bảng hãng.",
+        "≈ Estimate     ·     Δ = B − A     ·     Check the manufacturer’s chart.",
+      ),
+      62,
+      canvas.height - 33,
+      500,
+      21,
+      muted,
+      1450,
+    );
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        $("compareMessage").textContent = L("Không tạo được ảnh.", "Could not generate image.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "arrownaut-comparison-3.3.png";
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }, "image/png");
+  };
+
   function labRender() {
     var labels = {
       ct: L("So sánh tên A/B", "Arrow comparison A/B"),
@@ -1808,7 +3126,9 @@
       refs: L("THAM CHIẾU HÃNG (CHƯA TÍCH HỢP BẢNG SPINE)", "MANUFACTURER REFERENCES (CHARTS NOT INTEGRATED)"),
     };
     Object.keys(labels).forEach((k) => ($(k).textContent = labels[k]));
+    const df = deflectionUnit();
     var rows = [
+      ["model", L("Thân tên", "Shaft")],
       ["use", L("Mục đích sử dụng", "Intended use")],
       ["bow", L("Loại cung", "Bow")],
       ["mode", L("Chế độ", "Mode")],
@@ -1816,10 +3136,14 @@
       ["length", L("Chiều dài", "Length"), 2, lFactor(), " " + state.lenUnit],
       ["point", L("Đầu tên", "Point"), 2, mFactor(), " " + state.massUnit],
       ["spine", L("Spine hiện tại", "Current spine"), 0, 1, ""],
+      ["gpi", "GPI", 2, 1, ""],
+      ["shaft", L("Khối lượng thân", "Shaft mass"), 2, mFactor(), " " + state.massUnit],
+      ["deflection", L("Độ võng tĩnh", "Static deflection"), df.dp, df.factor, " " + df.unit],
       ["target", L("Spine tham khảo", "Estimated spine"), 0, 1, ""],
       ["woodSpine", L("Spine gỗ", "Wood spine"), 0, 1, " #"],
       ["mass", L("Trọng lượng", "Mass"), 2, mFactor(), " " + state.massUnit],
       ["gpp", "GPP", 2, 1, ""],
+      ["balance", L("Điểm cân bằng", "Balance point"), 2, lFactor(), " " + state.lenUnit],
       ["foc", "FOC", 1, 1, "%"],
       ["fps", L("Tốc độ", "Speed"), 1, 1, " fps"],
       ["ke", L("Động năng", "Energy"), 1, 1.35582, " J"],
@@ -1837,18 +3161,31 @@
       if (k === "use") return useName(n);
       if (k === "rating") return ratingLabel(o);
       if (k === "foc") return focText(o);
+      if (k === "deflection") return N(n) ? formatDeflection(n) : "—";
+      if (k === "balance") return N(n) ? (o.approximate ? "≈ " : "") + lengthText(n) : "—";
       if (k === "mode") return n === "simple" ? "Simple" : "Advanced";
       if (typeof n === "string") return E(n);
       if (!N(n)) return "—";
-      return (o.estimated && ["fps", "ke", "momentum"].includes(k) ? "≈ " : "") + (n * r[3]).toFixed(r[2]) + r[4];
+      return (o.estimated && ["fps", "ke", "momentum"].includes(k) ? "≈ " : "") + round(n * r[3], r[2]).toFixed(r[2]) + r[4];
     }
     const body = rows
-      .filter((r) => r[0] !== "woodSpine" || a?.wood || b?.wood)
+      .filter(([k]) =>
+        k === "woodSpine"
+          ? a?.wood || b?.wood
+          : k === "deflection"
+            ? a?.deflection || b?.deflection
+            : k === "model"
+              ? a?.model || b?.model
+              : k === "gpi"
+                ? a?.gpi || b?.gpi
+                : true,
+      )
+      .filter(([key]) => !["balance", "shaft", "fps", "ke", "momentum"].includes(key) || N(a?.[key]) || N(b?.[key]))
       .map((r) => {
         const [key, title, dp, factor, unit] = r;
         const x = a?.[key],
           y = b?.[key],
-          delta = N(x) && N(y) ? round((y - x) * factor, dp) : null;
+          delta = N(x) && N(y) ? round(round(y * factor, dp) - round(x * factor, dp), dp) : null;
         const diff = N(delta)
           ? (delta > 0 ? "+" : "") + delta.toFixed(dp) + (key === "foc" ? L(" điểm %", " pp") : unit)
           : "—";
@@ -1861,6 +3198,7 @@
       "</th><th>A</th><th>B</th><th>Δ B−A</th></tr></thead><tbody>" +
       body +
       "</tbody></table>";
+    compareRender(a, b, ab);
     $("compareNote").textContent =
       ((ab.A && !a) || (ab.B && !b)
         ? L("Mở lại cấu hình cũ để sửa các ô được đánh dấu. ", "Reopen the old setup to correct highlighted inputs. ")
@@ -1885,7 +3223,8 @@
   }
   function capture(key) {
     if (!result) return;
-    db.ab[key] = snapshot();
+    if (db.ab[key]) archive();
+    db.ab[key] = { ...snapshot(), nickname: db.ab[key]?.nickname || "" };
     persist();
     labRender();
     $("cs").textContent = L("Đã ghi vào ", "Captured ") + key + sessionNote();
@@ -1904,6 +3243,7 @@
   }
   $("cc").onclick = () => {
     if (!confirm(L("Xóa cả hai cấu hình A và B?", "Clear both comparison slots?"))) return;
+    archive();
     db.ab = {};
     persist();
     labRender();
@@ -1920,6 +3260,7 @@
       gpi: values.gpi,
       spine: result.wood ? result.woodSpine : values.sp,
       material: result.wood ? trad.material : "",
+      shaftKey: shaftSelection(snapshot())?.key || "",
     };
     let i = db.lib.findIndex((x) => x.name.toLowerCase() === name.toLowerCase());
     if (i < 0) i = db.lib.length;
@@ -1942,6 +3283,8 @@
       values.sp = shaft.spine;
     }
     values.gpi = shaft.gpi;
+    shaftKey = shaft.shaftKey || "";
+    if (state.bow === "Traditional" && shaftKey) trad.material = stock.get(shaftKey).alloy ? "Aluminum" : "Carbon";
     state.mode = "advanced";
     render();
     $("lsmsg").textContent = L("Đã áp dụng ", "Applied ") + shaft.name;
@@ -2079,7 +3422,8 @@
     const current = profile?.setup;
     const diff =
       current &&
-      (["bow", "mode", "use"].some((k) => state[k] !== current.state[k]) ||
+      (shaftKey !== (current.shaftKey || "") ||
+        ["bow", "mode", "use"].some((k) => state[k] !== current.state[k]) ||
         definitions.some((d) => requiredField(d, current) && values[d[0]] !== current.values[d[0]]) ||
         (state.bow === "Traditional" && JSON.stringify(trad) !== JSON.stringify(current.trad)) ||
         (state.bow === "Compound" && (cam !== current.cam || release !== current.release)));
@@ -2200,7 +3544,7 @@
   };
 
   // One local write per change. v3.1 keys stay untouched for rollback.
-  const storeKey = "arrownaut-v32";
+  const storeKey = "arrownaut-v33";
   const choices = {
     lang: ["vi", "en"],
     theme: ["dark", "light"],
@@ -2238,7 +3582,7 @@
     }
     for (const d of definitions) {
       const key = d[0],
-        value = src.values[key] ?? (legacy ? d[3] : null);
+        value = src.values[key] ?? (legacy || d[8] === "positions" ? d[3] : null);
       requireValid(N(value) || value === "");
       s.values[key] = value;
     }
@@ -2253,6 +3597,11 @@
     s.cam = src.cam ?? (legacy ? "Medium" : null);
     s.release = src.release ?? (legacy ? "Mechanical" : null);
     requireValid(["Soft", "Medium", "Aggressive"].includes(s.cam) && ["Finger", "Mechanical"].includes(s.release));
+    s.shaftKey = stock.has(src.shaftKey) ? src.shaftKey : "";
+    if (src.nickname !== undefined) {
+      requireValid(str(src.nickname, 48));
+      s.nickname = src.nickname;
+    }
     return s;
   }
   function validateDB(src) {
@@ -2281,6 +3630,14 @@
       requireValid(["A", "B"].includes(key));
       out.ab[key] = setupData(src.ab[key]);
     }
+    out.history = [];
+    if (src.history !== undefined) {
+      requireValid(Array.isArray(src.history) && src.history.length <= 10);
+      for (const pair of src.history) {
+        requireValid(record(pair) && N(pair.at) && !!(pair.A || pair.B));
+        out.history.push({ at: pair.at, A: pair.A ? setupData(pair.A) : null, B: pair.B ? setupData(pair.B) : null });
+      }
+    }
     const keys = new Set(["default"]);
     for (const item of src.profiles) {
       const key = "profile:" + item.name;
@@ -2289,10 +3646,10 @@
       out.profiles.push({ name: item.name, setup: setupData(item.setup) });
     }
     requireValid(out.active === "" || out.profiles.some((p) => p.name === out.active));
-    for (const { name, spine, gpi, material } of src.lib) {
+    for (const { name, spine, gpi, material, shaftKey } of src.lib) {
       requireValid(validName(name) && contains(gpi, 2, 25) && ["", "Wood", "Bamboo"].includes(material));
       requireValid(material ? contains(spine, 10, 150) && Number.isInteger(spine) : contains(spine, 150, 2000));
-      out.lib.push({ name, gpi, material, spine });
+      out.lib.push({ name, gpi, material, spine, shaftKey: stock.has(shaftKey) ? shaftKey : "" });
     }
     for (const [key, entries] of Object.entries(src.bare)) {
       requireValid(keys.has(key) && Array.isArray(entries.points) && Array.isArray(entries.logs));
@@ -2321,7 +3678,7 @@
     return out;
   }
   function emptyDB() {
-    return { prefs: prefs(), saved: null, ab: {}, lib: [], profiles: [], active: "", bare: {} };
+    return { prefs: prefs(), saved: null, ab: {}, history: [], lib: [], profiles: [], active: "", bare: {} };
   }
   function legacyDB() {
     const get = (name, fallback) => JSON.parse(localStorage.getItem("arrownaut-" + name) ?? "null") ?? fallback;
@@ -2349,7 +3706,8 @@
   function loadData() {
     try {
       last = localStorage.getItem(storeKey);
-      db = last === null ? legacyDB() : validateDB(JSON.parse(last));
+      const raw = last ?? localStorage.getItem("arrownaut-v32");
+      db = raw === null ? legacyDB() : validateDB(JSON.parse(raw));
     } catch (error) {
       blocked = true;
       problem = "read";
@@ -2410,7 +3768,7 @@
   function download() {
     const data = {
       app: "ARROWNAUT",
-      version: "3.2",
+      version: "3.3",
       created: new Date().toISOString(),
       data: { ...db, prefs: prefs() },
       current: result ? snapshot() : null,
@@ -2418,7 +3776,7 @@
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "arrownaut-3.2-" + data.created.slice(0, 10) + ".json";
+    a.download = "arrownaut-3.3-" + data.created.slice(0, 10) + ".json";
     document.body.append(a);
     a.click();
     a.remove();
@@ -2450,13 +3808,13 @@
     try {
       requireValid(file.size <= 16 * 1024 * 1024);
       const raw = JSON.parse(await file.text());
-      requireValid(raw.app === "ARROWNAUT" && raw.version === "3.2");
+      requireValid(raw.app === "ARROWNAUT" && ["3.2", "3.3"].includes(raw.version));
       candidate = { data: validateDB(raw.data), current: raw.current === null ? null : setupData(raw.current) };
       if (candidate.current) requireValid(!Object.keys(fieldErrors(candidate.current)).length);
     } catch (e) {
       $("backupNotice").textContent = L(
-        "Tệp không hợp lệ. Chọn bản sao JSON v3.2. Dữ liệu cũ vẫn được giữ nguyên.",
-        "Invalid file. Choose a v3.2 JSON backup. Existing data is unchanged.",
+        "Tệp không hợp lệ. Chọn bản sao JSON v3.2 / v3.3. Dữ liệu cũ vẫn được giữ nguyên.",
+        "Invalid file. Choose a v3.2 or v3.3 JSON backup. Existing data is unchanged.",
       );
       return;
     }
@@ -2503,6 +3861,11 @@
   };
 
   Object.assign(txt, {
+    placeTitle: ["Vị trí linh kiện để ước tính FOC", "Component positions for estimated FOC"],
+    placeHint: [
+      "Đo từ rãnh nock đến tâm từng bộ phận. Bỏ trống để dùng giá trị gợi ý trong ô.",
+      "Measure from the nock groove to the center of each part. Leave blank to use the suggested positions.",
+    ],
     intro: [
       "Nhập thông số cung và tên để xem spine tham khảo. Đối chiếu với bảng của hãng trước khi chọn thân tên.",
       "Enter your setup to estimate spine. Check the manufacturer’s chart before selecting a shaft.",
@@ -2523,13 +3886,13 @@
       "Estimated spine = 600 × (40/W) × (28/L)³ × (100/P)^0.25 × K. W is draw weight in lb, L is arrow length in inches, P is point mass in grains plus the insert in Advanced. K is 1 for Barebow and Olympic Recurve, 1.05 for Traditional and 0.85 × (340/IBO)^0.7 for Compound. The green band covers whole numbers within ±10%, limited to 150–2000. The main number is the nearest size in the app’s list. This formula is unverified by manufacturers.",
     ],
     focNotes: [
-      "FOC = 100 × (điểm cân bằng / chiều dài tên − 0,5). Ưu tiên số đo thực tế. Khi thiếu số đo, Advanced ước tính theo vị trí linh kiện. Trọng tâm thân tên nằm giữa phần thân đã cắt, phụ kiện khác ở giữa chiều dài tên, đầu và insert ở cuối thân, nock ở rãnh, cánh cách rãnh 2 inch. Kết quả có thể khác khi cân thật. Mức đánh giá dùng FOC làm tròn đến 0,1%.",
-      "FOC = 100 × (balance distance / arrow length − 0.5). Measured balance takes priority. Without it, Advanced approximates component positions. The shaft is centered on its cut length, the point and insert at its front end, the nock at the groove, vanes 2 inches from the groove and extras at arrow midpoint. The actual balance may differ. Ratings use FOC rounded to 0.1%.",
+      "FOC = 100 × (điểm cân bằng / chiều dài tên − 0,5). Ưu tiên số đo thực tế. Khi thiếu số đo, Advanced ước tính theo vị trí linh kiện. Bạn có thể chỉnh vị trí ở mục 03. Mặc định, trọng tâm thân tên nằm giữa phần thân đã cắt, phụ kiện khác ở giữa chiều dài tên, đầu và insert ở cuối thân, nock ở rãnh, cánh cách rãnh 2 inch. Kết quả có thể khác khi cân thật. Mức đánh giá dùng FOC làm tròn đến 0,1%.",
+      "FOC = 100 × (balance distance / arrow length − 0.5). Measured balance takes priority. Without it, Advanced uses the positions in section 03 or these defaults. The shaft is centered on its cut length, the point and insert at its front end, the nock at the groove, vanes 2 inches from the groove and extras at arrow midpoint. The actual balance may differ. Ratings use FOC rounded to 0.1%.",
     ],
     backupTitle: ["Sao lưu và khôi phục dữ liệu", "Backup and restore"],
     backupHelp: [
-      "Dữ liệu nằm trên trình duyệt này. Tải bản sao gồm cấu hình, A/B, thư viện shaft, hồ sơ, mốc crawl và nhật ký. Khi nhập lại, bạn có thể xem số lượng và xác nhận trước khi thay dữ liệu.",
-      "Your data stays in this browser. Download setups, A/B, shafts, profiles, crawl marks and logs. Review the counts and confirm before replacing data.",
+      "Dữ liệu nằm trên trình duyệt này. Tải bản sao gồm cấu hình, A/B và lịch sử, thư viện shaft, hồ sơ, mốc crawl và nhật ký. Khi nhập lại, bạn có thể xem số lượng và xác nhận trước khi thay dữ liệu.",
+      "Your data stays in this browser. Download setups, A/B and history, shafts, profiles, crawl marks and logs. Review the counts and confirm before replacing data.",
     ],
     exportData: ["Xuất JSON", "Export JSON"],
     importData: ["Nhập JSON", "Import JSON"],
